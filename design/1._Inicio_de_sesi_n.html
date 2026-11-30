@@ -1,0 +1,236 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión — AulaNexo</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c270aa1e3668ff65===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#047857',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1FAE5',
+        'on-success-container': '#065F46',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#DBEAFE',
+        'on-info-container': '#1E40AF',
+        'light-primary': '#1B256B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E0E7FF',
+        'light-on-primary-container': '#1B256B',
+        'light-secondary': '#0F766E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CCFBF1',
+        'light-on-secondary-container': '#115E59',
+        'light-tertiary': '#2E3A8C',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#EEF2FF',
+        'light-on-tertiary-container': '#1E2B7A',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#7F1D1D',
+        'light-background': '#F4F6F9',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F4F6F9',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EBF0F5',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#334155',
+        'light-outline': '#475569',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#1E293B',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#A5B4FC',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <main class="min-h-screen flex flex-col items-center justify-center px-4 py-10 sm:px-6 lg:px-8">
+    <div class="w-full max-w-md flex flex-col gap-6">
+      <!-- Identidad institucional -->
+      <header class="flex flex-col items-center text-center gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">school</span>
+          </div>
+          <div class="text-left">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface block">AulaNexo</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant block">Colegio San Marcos · Entorno Docente</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-1 mt-1">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface text-balance">Acceso institucional</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">Planifica clases, crea evaluaciones y adapta materiales conforme al currículo del centro.</p>
+        </div>
+      </header>
+
+      <!-- Tarjeta de inicio de sesión -->
+      <section class="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant/60 shadow-sm p-6 sm:p-8 flex flex-col gap-5">
+        <!-- Logotipo del centro placeholder -->
+        <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded bg-light-surface-container-low border border-light-outline-variant/50">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded bg-light-primary-container text-light-on-primary-container flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">account_balance</span>
+            </span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Logotipo institucional · Centro verificado</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-success-container bg-success-container px-2 py-0.5 rounded-full">Activo</span>
+        </div>
+
+        <form action="../panel-docente/PanelDocente.html" method="get" class="flex flex-col gap-4">
+          <!-- Correo -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Correo electrónico institucional</span>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-outline absolute left-3.5 pointer-events-none">mail</span>
+              <input type="email" required value="elena.morales@colegiosanmarcos.edu.es" placeholder="nombre.apellido@colegiosanmarcos.edu.es" inputmode="email" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary/20 transition-colors duration-state-change">
+            </div>
+          </label>
+
+          <!-- Contraseña -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="login-password" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Contraseña</label>
+              <a href="#recuperar" onclick="document.getElementById(&#39;modal-recuperar&#39;).showModal(); return false;" data-design-text-token="label-md" class="font-label text-label-md text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded">¿Olvidaste tu contraseña?</a>
+            </div>
+            <div class="relative flex items-center">
+              <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-light-outline absolute left-3.5 pointer-events-none">lock</span>
+              <input id="login-password" type="password" required value="••••••••••••" autocomplete="current-password" placeholder="Introduce tu contraseña" class="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest pl-10 pr-10 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-primary focus:outline-none focus:ring-2 focus:ring-light-primary/20 transition-colors duration-state-change">
+              <button type="button" aria-label="Mostrar u ocultar contraseña" onclick="const p=document.getElementById(&#39;login-password&#39;); p.type=p.type===&#39;password&#39;?&#39;text&#39;:&#39;password&#39;;" class="absolute right-2.5 p-1 rounded text-light-outline hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Botón principal -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="mt-1 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:bg-light-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Iniciar sesión</span>
+          </button>
+        </form>
+
+        <!-- Separador -->
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-light-outline-variant/60"></div>
+          <span data-design-text-token="label-sm" class="px-3 font-label text-label-sm text-light-on-surface-variant">o bien</span>
+          <div class="flex-grow border-t border-light-outline-variant/60"></div>
+        </div>
+
+        <!-- Inicio de sesión único institucional -->
+        <a href="../panel-docente/PanelDocente.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="w-full inline-flex items-center justify-center gap-2.5 px-4 py-2.5 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg shadow-sm hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">verified_user</span>
+          <span data-design-text-token="label-lg">Inicio de sesión único institucional (SSO)</span>
+        </a>
+      </section>
+
+      <!-- Aviso de privacidad y protección de datos -->
+      <footer class="flex items-start gap-2.5 px-2 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[16px] text-light-secondary shrink-0 mt-0.5" aria-hidden="true">shield_lock</span>
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-pretty">
+          <strong class="font-semibold text-light-on-surface">Privacidad y protección de datos:</strong>
+          Tus planificaciones, evaluaciones y documentos se procesan en el entorno cifrado del centro. Ningún dato del alumnado se utiliza para entrenar modelos externos.
+        </p>
+      </footer>
+    </div>
+  </main>
+
+  <!-- Modal recuperar contraseña -->
+  <dialog id="modal-recuperar" class="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-6 shadow-xl max-w-md w-full backdrop:bg-light-inverse-surface/40">
+    <header class="flex items-start justify-between gap-3 mb-3">
+      <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Recuperar contraseña</h2>
+      <button type="button" onclick="document.getElementById(&#39;modal-recuperar&#39;).close()" aria-label="Cerrar diálogo" class="p-1 rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+        <span class="material-symbols-outlined text-[20px]">close</span>
+      </button>
+    </header>
+    <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant mb-4">
+      Introduce tu correo institucional para recibir un enlace de restablecimiento o contacta con coordinación TIC.
+    </p>
+    <label class="flex flex-col gap-1.5 mb-5">
+      <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Correo institucional</span>
+      <input type="email" placeholder="nombre.apellido@colegiosanmarcos.edu.es" class="w-full rounded border border-light-outline-variant px-3.5 py-2 font-body text-body-md">
+    </label>
+    <footer class="flex items-center justify-end gap-2">
+      <button type="button" onclick="document.getElementById(&#39;modal-recuperar&#39;).close()" class="px-4 py-2 rounded border border-light-outline-variant font-label text-label-lg text-light-on-surface hover:bg-light-surface-container-low">Cancelar</button>
+      <button type="button" onclick="document.getElementById(&#39;modal-recuperar&#39;).close()" class="px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-tertiary">Enviar enlace</button>
+    </footer>
+  </dialog>
+
+
+</body></html>

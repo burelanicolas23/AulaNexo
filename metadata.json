@@ -1,0 +1,6 @@
+{
+  "name": "AulaNexo — Entorno Docente Institucional",
+  "description": "Plataforma docente institucional para planificar sesiones LOMLOE, generar evaluaciones con rúbrica y adaptar materiales didácticos para la diversidad del aula.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

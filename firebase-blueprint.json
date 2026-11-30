@@ -1,0 +1,427 @@
+{
+  "entities": {
+    "Institution": {
+      "title": "Institution",
+      "description": "Educational institution record (e.g. Colegio San Marcos) governing all courses, subjects, users, templates, and materials.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nombre": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "codigo": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "ciudad": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "etapas": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "anioAcademico": { "type": "string", "minLength": 4, "maxLength": 30 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "estado": { "type": "string", "enum": ["Activo", "Inactivo"] },
+        "historialBasico": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "institutionId", "nombre", "codigo", "ciudad", "etapas", "anioAcademico", "authorUid", "authorName", "estado", "historialBasico", "createdAt", "updatedAt"]
+    },
+    "UserRoleProfile": {
+      "title": "UserRoleProfile",
+      "description": "Public institutional profile and authoritative RBAC role assignment for an authenticated staff member (PII like email is isolated in private subcollection).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "initials": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "departmentOrRole": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["docente", "coordinador", "administrador"] },
+        "active": { "type": "boolean" },
+        "estado": { "type": "string", "enum": ["Activo", "Suspendido"] },
+        "historialBasico": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "institutionId", "authorUid", "authorName", "displayName", "initials", "departmentOrRole", "role", "active", "estado", "historialBasico", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document storing the verified institutional email address of a staff user, readable only by the owner or an administrator.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Institutional course and group managed by administrators (aggregate group sizes only; no student PII).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "nombre": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "etapa": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "grupo": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "active": { "type": "boolean" },
+        "estado": { "type": "string", "enum": ["Activo", "Inactivo"] },
+        "historialBasico": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "institutionId", "authorUid", "authorName", "nombre", "etapa", "grupo", "active", "estado", "historialBasico", "createdAt", "updatedAt"]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Institutional academic subject managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "codigo": { "type": "string", "minLength": 2, "maxLength": 30 },
+        "nombre": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "departamento": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "etapa": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "active": { "type": "boolean" },
+        "estado": { "type": "string", "enum": ["Activo", "Inactivo"] },
+        "historialBasico": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "institutionId", "authorUid", "authorName", "codigo", "nombre", "departamento", "etapa", "active", "estado", "historialBasico", "createdAt", "updatedAt"]
+    },
+    "LessonPlan": {
+      "title": "LessonPlan",
+      "description": "Teacher lesson planning document with institutional compliance, ownership, review status, and basic history.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "titulo": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "curso": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "asignatura": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "nivel": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "plantilla": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "tiempoEstimado": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "cumplimiento": { "type": "number" },
+        "estado": { "type": "string", "enum": ["Borrador", "En revisión", "Pendiente de revisión", "Devuelto para cambios", "Aprobado", "Archivado"] },
+        "reviewComment": { "type": "string", "maxLength": 1000 },
+        "reviewedBy": { "type": "string", "maxLength": 100 },
+        "seccionesPorCorregir": { "type": "array" },
+        "actualizadoLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "details": { "type": "object" },
+        "historialBasico": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "institutionId", "authorUid", "authorName", "ownerUid", "titulo", "curso", "asignatura", "nivel", "plantilla", "tiempoEstimado", "cumplimiento", "estado", "actualizadoLabel", "details", "historialBasico", "createdAt", "updatedAt"]
+    },
+    "Evaluation": {
+      "title": "Evaluation",
+      "description": "Assessment instrument with questions, answer key, and linked rubric ID.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "titulo": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "tipo": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "asignatura": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "curso": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tema": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "dificultad": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tiempoEstimado": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "nivelesCognitivos": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "rubricId": { "type": "string", "maxLength": 128 },
+        "estado": { "type": "string", "enum": ["Borrador", "En revisión", "Pendiente de revisión", "Devuelto para cambios", "Aprobado", "Archivado"] },
+        "reviewComment": { "type": "string", "maxLength": 1000 },
+        "reviewedBy": { "type": "string", "maxLength": 100 },
+        "seccionesPorCorregir": { "type": "array" },
+        "actualizadoLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "details": { "type": "object" },
+        "historialBasico": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "institutionId", "authorUid", "authorName", "ownerUid", "titulo", "tipo", "asignatura", "curso", "tema", "dificultad", "tiempoEstimado", "nivelesCognitivos", "estado", "actualizadoLabel", "details", "historialBasico", "createdAt", "updatedAt"]
+    },
+    "Rubric": {
+      "title": "Rubric",
+      "description": "Persisted evaluation rubric entity linked to evaluations or reusable across the institution.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "titulo": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "evaluationId": { "type": "string", "maxLength": 128 },
+        "asignatura": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "curso": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "criterios": { "type": "array" },
+        "estado": { "type": "string", "enum": ["Borrador", "En revisión", "Pendiente de revisión", "Devuelto para cambios", "Aprobado", "Archivado"] },
+        "historialBasico": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "institutionId", "authorUid", "authorName", "ownerUid", "titulo", "asignatura", "curso", "criterios", "estado", "historialBasico", "createdAt", "updatedAt"]
+    },
+    "EducationalMaterial": {
+      "title": "EducationalMaterial",
+      "description": "Adapted pedagogical materials (zero student PII) and official curricular documents.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tipo": { "type": "string", "enum": ["Material adaptado", "Documento curricular", "Recurso didáctico"] },
+        "titulo": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "codigo": { "type": "string", "maxLength": 40 },
+        "curso": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "asignatura": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "estado": { "type": "string", "enum": ["Borrador", "En revisión", "Pendiente de revisión", "Devuelto para cambios", "Aprobado", "Archivado"] },
+        "reviewComment": { "type": "string", "maxLength": 1000 },
+        "reviewedBy": { "type": "string", "maxLength": 100 },
+        "seccionesPorCorregir": { "type": "array" },
+        "actualizadoLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "details": { "type": "object" },
+        "historialBasico": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "institutionId", "authorUid", "authorName", "ownerUid", "tipo", "titulo", "curso", "asignatura", "estado", "actualizadoLabel", "details", "historialBasico", "createdAt", "updatedAt"]
+    },
+    "InstitutionalRule": {
+      "title": "InstitutionalRule",
+      "description": "Individual institutional pedagogical or compliance rule managed by coordinators and administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "clave": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "nombre": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "descripcion": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "ambito": { "type": "string", "enum": ["planificacion", "evaluacion", "material", "general"] },
+        "requiereRevision": { "type": "boolean" },
+        "activa": { "type": "boolean" },
+        "estado": { "type": "string", "enum": ["Activo", "Inactivo"] },
+        "historialBasico": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "institutionId", "authorUid", "authorName", "clave", "nombre", "descripcion", "activa", "estado", "historialBasico", "createdAt", "updatedAt"]
+    },
+    "InstitutionalConfig": {
+      "title": "InstitutionalConfig",
+      "description": "Aggregate rules flags, required fields, formats, and active template code managed by coordinators and administrators.",
+      "type": "object",
+      "properties": {
+        "competenciasLomloe": { "type": "boolean" },
+        "actividadesDua": { "type": "boolean" },
+        "rubricaSumativas": { "type": "boolean" },
+        "plantillaActiva": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "camposObligatoriosPlanificacion": { "type": "array" },
+        "camposObligatoriosEvaluacion": { "type": "array" },
+        "formatoPlanificacion": { "type": "string", "maxLength": 400 },
+        "formatoEvaluacion": { "type": "string", "maxLength": 400 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["competenciasLomloe", "actividadesDua", "rubricaSumativas", "plantillaActiva", "updatedBy", "updatedAt"]
+    },
+    "Template": {
+      "title": "Template",
+      "description": "Official institutional template definition used by lesson planners and evaluations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "codigo": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "titulo": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "etapa": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tipoRecurso": { "type": "string", "enum": ["planificacion", "evaluacion", "general"] },
+        "formato": { "type": "string", "maxLength": 300 },
+        "camposObligatorios": { "type": "array" },
+        "activa": { "type": "boolean" },
+        "estado": { "type": "string", "enum": ["Aprobado", "Borrador", "Archivado"] },
+        "historialBasico": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "institutionId", "authorUid", "authorName", "codigo", "titulo", "etapa", "camposObligatorios", "activa", "estado", "historialBasico", "createdAt", "updatedAt"]
+    },
+    "ReviewCommentEntry": {
+      "title": "ReviewCommentEntry",
+      "description": "Coordinator review comment or decision attached to a lesson plan, evaluation, rubric, or adapted material.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "authorRole": { "type": "string", "enum": ["docente", "coordinador", "administrador"] },
+        "targetCollection": { "type": "string", "enum": ["lessonPlans", "evaluations", "rubrics", "materials"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "accion": { "type": "string", "enum": ["comentario", "devuelto", "aprobado"] },
+        "texto": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "seccionesPorCorregir": { "type": "array" },
+        "visibility": { "type": "string", "enum": ["reviewers"] },
+        "estado": { "type": "string", "enum": ["Activo", "Resuelto"] },
+        "historialBasico": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "institutionId", "authorUid", "authorName", "authorRole", "targetCollection", "targetId", "targetOwnerUid", "targetTitle", "accion", "texto", "visibility", "estado", "historialBasico", "createdAt", "updatedAt"]
+    },
+    "VersionHistoryEntry": {
+      "title": "VersionHistoryEntry",
+      "description": "Immutable version snapshot for tracking edits, submissions, approvals, and rollbacks without student PII.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "entityType": { "type": "string", "enum": ["planificacion", "evaluacion", "rubrica", "material", "plantilla", "regla", "curso", "asignatura", "institucion", "usuario"] },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "entityTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "targetOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "versionNumber": { "type": "number" },
+        "changeSummary": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "estado": { "type": "string", "enum": ["Borrador", "En revisión", "Pendiente de revisión", "Devuelto para cambios", "Aprobado", "Archivado", "Activo", "Inactivo", "Suspendido"] },
+        "snapshot": { "type": "object" },
+        "historialBasico": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "institutionId", "authorUid", "authorName", "entityType", "entityId", "entityTitle", "targetOwnerUid", "versionNumber", "changeSummary", "estado", "snapshot", "historialBasico", "createdAt", "updatedAt"]
+    },
+    "AuditLogEntry": {
+      "title": "AuditLogEntry",
+      "description": "Immutable institutional audit trail record.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actor": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "accion": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "fecha": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "visibility": { "type": "string", "enum": ["staff"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actor", "accion", "fecha", "visibility", "createdAt"]
+    },
+    "TeacherNotification": {
+      "title": "TeacherNotification",
+      "description": "Notification sent to a teacher when their lesson plan, evaluation, or adapted material is approved or returned for changes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "resourceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "resourceType": { "type": "string", "enum": ["Planificación", "Evaluación", "Material adaptado"] },
+        "resourceTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "targetScreen": { "type": "string", "enum": ["plan-editor", "evaluation-viewer", "material-adapter"] },
+        "decision": { "type": "string", "enum": ["aprobado", "devuelto"] },
+        "newStatus": { "type": "string", "enum": ["Aprobado", "Devuelto para cambios"] },
+        "message": { "type": "string", "minLength": 2, "maxLength": 1000 },
+        "flaggedSectionsCount": { "type": "number" },
+        "leida": { "type": "boolean" },
+        "createdAtLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "readAtLabel": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "institutionId", "recipientUid", "recipientName", "actorUid", "actorName", "resourceId", "resourceType", "resourceTitle", "targetScreen", "decision", "newStatus", "message", "flaggedSectionsCount", "leida", "createdAtLabel", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/institutions/{institutionId}": {
+      "schema": { "$ref": "#/entities/Institution" },
+      "description": "Educational institutions managed by administrators."
+    },
+    "/userRoles/{userId}": {
+      "schema": { "$ref": "#/entities/UserRoleProfile" },
+      "description": "Staff user directory, roles, institution membership, and basic history (no PII)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII document (info) per user UID."
+    },
+    "/courses/{courseId}": {
+      "schema": { "$ref": "#/entities/Course" },
+      "description": "Institutional courses managed by administrators."
+    },
+    "/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Academic subjects managed by administrators."
+    },
+    "/lessonPlans/{planId}": {
+      "schema": { "$ref": "#/entities/LessonPlan" },
+      "description": "Teacher lesson plans with review workflow and history."
+    },
+    "/evaluations/{evalId}": {
+      "schema": { "$ref": "#/entities/Evaluation" },
+      "description": "Teacher evaluations linked to rubrics."
+    },
+    "/rubrics/{rubricId}": {
+      "schema": { "$ref": "#/entities/Rubric" },
+      "description": "Evaluation rubrics with criteria scales and version tracking."
+    },
+    "/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/EducationalMaterial" },
+      "description": "Adapted materials and curricular documents (zero student PII)."
+    },
+    "/institutionalRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/InstitutionalRule" },
+      "description": "Institutional pedagogical rules managed by administrators."
+    },
+    "/institutionalConfig/{configId}": {
+      "schema": { "$ref": "#/entities/InstitutionalConfig" },
+      "description": "Institutional rules flags and active template reference."
+    },
+    "/templates/{templateId}": {
+      "schema": { "$ref": "#/entities/Template" },
+      "description": "Official planning and evaluation templates."
+    },
+    "/reviewComments/{commentId}": {
+      "schema": { "$ref": "#/entities/ReviewCommentEntry" },
+      "description": "Coordinator review comments and return/approval feedback."
+    },
+    "/versionHistory/{versionId}": {
+      "schema": { "$ref": "#/entities/VersionHistoryEntry" },
+      "description": "Immutable version history snapshots for tracked entities."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLogEntry" },
+      "description": "Immutable institutional audit log."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/TeacherNotification" },
+      "description": "Review decision notifications addressed to material authors."
+    }
+  }
+}

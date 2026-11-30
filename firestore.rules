@@ -1,0 +1,1016 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && isVerifiedEmail() && request.auth.uid == userId;
+    }
+
+    function isBootstrapAdmin() {
+      return isSignedIn() && isVerifiedEmail() && request.auth.token.email == 'burelanicolas23@gmail.com';
+    }
+
+    function hasRoleDoc(uid) {
+      return exists(/databases/$(database)/documents/userRoles/$(uid));
+    }
+
+    function getRoleData(uid) {
+      return get(/databases/$(database)/documents/userRoles/$(uid)).data;
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (
+        isSignedIn() && isVerifiedEmail() &&
+        hasRoleDoc(request.auth.uid) &&
+        getRoleData(request.auth.uid).role == 'administrador' &&
+        getRoleData(request.auth.uid).active == true
+      );
+    }
+
+    function isCoordinator() {
+      return isSignedIn() && isVerifiedEmail() &&
+        hasRoleDoc(request.auth.uid) &&
+        getRoleData(request.auth.uid).role == 'coordinador' &&
+        getRoleData(request.auth.uid).active == true;
+    }
+
+    function isActiveStaff() {
+      return isBootstrapAdmin() || (
+        isSignedIn() && isVerifiedEmail() &&
+        hasRoleDoc(request.auth.uid) &&
+        getRoleData(request.auth.uid).active == true
+      );
+    }
+
+    function isValidHistory(hist) {
+      return hist is list &&
+        hist.size() >= 1 &&
+        hist.size() <= 15 &&
+        hist[0] is map &&
+        hist[0].keys().hasAll(['fecha', 'autor', 'accion']) &&
+        hist[0].keys().hasOnly(['fecha', 'autor', 'accion']) &&
+        hist[0].fecha is string && hist[0].fecha.size() >= 1 && hist[0].fecha.size() <= 40 &&
+        hist[0].autor is string && hist[0].autor.size() >= 2 && hist[0].autor.size() <= 100 &&
+        hist[0].accion is string && hist[0].accion.size() >= 2 && hist[0].accion.size() <= 240;
+    }
+
+    function isValidRubricCriteria(criterios) {
+      return criterios is list &&
+        criterios.size() >= 1 &&
+        criterios.size() <= 20 &&
+        criterios[0] is map &&
+        criterios[0].keys().hasAll(['criterio', 'excelente', 'adecuado', 'enProceso']) &&
+        criterios[0].keys().hasOnly(['criterio', 'excelente', 'adecuado', 'enProceso']) &&
+        criterios[0].criterio is string && criterios[0].criterio.size() >= 1 && criterios[0].criterio.size() <= 160 &&
+        criterios[0].excelente is string && criterios[0].excelente.size() >= 1 && criterios[0].excelente.size() <= 400 &&
+        criterios[0].adecuado is string && criterios[0].adecuado.size() >= 1 && criterios[0].adecuado.size() <= 400 &&
+        criterios[0].enProceso is string && criterios[0].enProceso.size() >= 1 && criterios[0].enProceso.size() <= 400;
+    }
+
+    function isValidTemplateFields(fields) {
+      return fields is list &&
+        fields.size() >= 1 &&
+        fields.size() <= 20 &&
+        fields[0] is string &&
+        fields[0].size() >= 1 &&
+        fields[0].size() <= 80;
+    }
+
+    function isValidRequiredFieldsList(fields) {
+      return fields is list &&
+        fields.size() <= 20 &&
+        (fields.size() == 0 || (fields[0] is string && fields[0].size() >= 1 && fields[0].size() <= 100));
+    }
+
+    function isValidSectionFlags(flags) {
+      return flags is list &&
+        flags.size() <= 20 &&
+        (
+          flags.size() == 0 ||
+          (
+            flags[0] is map &&
+            flags[0].keys().hasAll(['seccion']) &&
+            flags[0].keys().hasOnly(['seccion', 'nota', 'autor', 'fecha']) &&
+            flags[0].seccion is string && flags[0].seccion.size() >= 1 && flags[0].seccion.size() <= 120 &&
+            (!('nota' in flags[0]) || (flags[0].nota is string && flags[0].nota.size() <= 400)) &&
+            (!('autor' in flags[0]) || (flags[0].autor is string && flags[0].autor.size() <= 100)) &&
+            (!('fecha' in flags[0]) || (flags[0].fecha is string && flags[0].fecha.size() <= 40))
+          )
+        );
+    }
+
+    // --- Validation Blueprints (12 MVP Entities) ---
+    function isValidInstitution(data) {
+      return data.keys().hasAll(['id', 'institutionId', 'nombre', 'codigo', 'ciudad', 'etapas', 'anioAcademico', 'authorUid', 'authorName', 'estado', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'institutionId', 'nombre', 'codigo', 'ciudad', 'etapas', 'anioAcademico', 'authorUid', 'authorName', 'estado', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.institutionId) &&
+        data.nombre is string && data.nombre.size() >= 2 && data.nombre.size() <= 120 &&
+        data.codigo is string && data.codigo.size() >= 2 && data.codigo.size() <= 40 &&
+        data.ciudad is string && data.ciudad.size() >= 2 && data.ciudad.size() <= 80 &&
+        data.etapas is string && data.etapas.size() >= 2 && data.etapas.size() <= 160 &&
+        data.anioAcademico is string && data.anioAcademico.size() >= 4 && data.anioAcademico.size() <= 30 &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100 &&
+        data.estado in ['Activo', 'Inactivo'] &&
+        isValidHistory(data.historialBasico) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserRole(data) {
+      return data.keys().hasAll(['id', 'uid', 'institutionId', 'authorUid', 'authorName', 'displayName', 'initials', 'departmentOrRole', 'role', 'active', 'estado', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'uid', 'institutionId', 'authorUid', 'authorName', 'displayName', 'initials', 'departmentOrRole', 'role', 'active', 'estado', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.uid) &&
+        isValidId(data.institutionId) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100 &&
+        data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 100 &&
+        data.initials is string && data.initials.size() >= 1 && data.initials.size() <= 4 &&
+        data.departmentOrRole is string && data.departmentOrRole.size() >= 2 && data.departmentOrRole.size() <= 100 &&
+        data.role in ['docente', 'coordinador', 'administrador'] &&
+        data.active is bool &&
+        data.estado in ['Activo', 'Suspendido'] &&
+        isValidHistory(data.historialBasico) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCourse(data) {
+      return data.keys().hasAll(['id', 'institutionId', 'authorUid', 'authorName', 'nombre', 'etapa', 'grupo', 'active', 'estado', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'institutionId', 'authorUid', 'authorName', 'nombre', 'etapa', 'grupo', 'active', 'estado', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.institutionId) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100 &&
+        data.nombre is string && data.nombre.size() >= 2 && data.nombre.size() <= 80 &&
+        data.etapa is string && data.etapa.size() >= 2 && data.etapa.size() <= 80 &&
+        data.grupo is string && data.grupo.size() >= 1 && data.grupo.size() <= 60 &&
+        data.active is bool &&
+        data.estado in ['Activo', 'Inactivo'] &&
+        isValidHistory(data.historialBasico) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSubject(data) {
+      return data.keys().hasAll(['id', 'institutionId', 'authorUid', 'authorName', 'codigo', 'nombre', 'departamento', 'etapa', 'active', 'estado', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'institutionId', 'authorUid', 'authorName', 'codigo', 'nombre', 'departamento', 'etapa', 'active', 'estado', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.institutionId) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100 &&
+        data.codigo is string && data.codigo.size() >= 2 && data.codigo.size() <= 30 &&
+        data.nombre is string && data.nombre.size() >= 2 && data.nombre.size() <= 100 &&
+        data.departamento is string && data.departamento.size() >= 2 && data.departamento.size() <= 80 &&
+        data.etapa is string && data.etapa.size() >= 2 && data.etapa.size() <= 80 &&
+        data.active is bool &&
+        data.estado in ['Activo', 'Inactivo'] &&
+        isValidHistory(data.historialBasico) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidLessonPlan(data) {
+      return data.keys().hasAll(['id', 'institutionId', 'authorUid', 'authorName', 'ownerUid', 'titulo', 'curso', 'asignatura', 'nivel', 'plantilla', 'tiempoEstimado', 'cumplimiento', 'estado', 'actualizadoLabel', 'details', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'institutionId', 'authorUid', 'authorName', 'ownerUid', 'titulo', 'curso', 'asignatura', 'nivel', 'plantilla', 'tiempoEstimado', 'cumplimiento', 'estado', 'reviewComment', 'reviewedBy', 'seccionesPorCorregir', 'actualizadoLabel', 'details', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.institutionId) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100 &&
+        isValidId(data.ownerUid) &&
+        data.titulo is string && data.titulo.size() >= 2 && data.titulo.size() <= 160 &&
+        data.curso is string && data.curso.size() >= 2 && data.curso.size() <= 80 &&
+        data.asignatura is string && data.asignatura.size() >= 2 && data.asignatura.size() <= 100 &&
+        data.nivel is string && data.nivel.size() >= 2 && data.nivel.size() <= 100 &&
+        data.plantilla is string && data.plantilla.size() >= 2 && data.plantilla.size() <= 60 &&
+        data.tiempoEstimado is string && data.tiempoEstimado.size() >= 1 && data.tiempoEstimado.size() <= 60 &&
+        data.cumplimiento is number && data.cumplimiento >= 0 && data.cumplimiento <= 100 &&
+        data.estado in ['Borrador', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios', 'Aprobado', 'Archivado'] &&
+        (!('reviewComment' in data) || (data.reviewComment is string && data.reviewComment.size() <= 1000)) &&
+        (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 100)) &&
+        (!('seccionesPorCorregir' in data) || isValidSectionFlags(data.seccionesPorCorregir)) &&
+        data.actualizadoLabel is string && data.actualizadoLabel.size() >= 1 && data.actualizadoLabel.size() <= 60 &&
+        data.details is map &&
+        isValidHistory(data.historialBasico) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEvaluation(data) {
+      return data.keys().hasAll(['id', 'institutionId', 'authorUid', 'authorName', 'ownerUid', 'titulo', 'tipo', 'asignatura', 'curso', 'tema', 'dificultad', 'tiempoEstimado', 'nivelesCognitivos', 'estado', 'actualizadoLabel', 'details', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'institutionId', 'authorUid', 'authorName', 'ownerUid', 'titulo', 'tipo', 'asignatura', 'curso', 'tema', 'dificultad', 'tiempoEstimado', 'nivelesCognitivos', 'rubricId', 'estado', 'reviewComment', 'reviewedBy', 'seccionesPorCorregir', 'actualizadoLabel', 'details', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.institutionId) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100 &&
+        isValidId(data.ownerUid) &&
+        data.titulo is string && data.titulo.size() >= 2 && data.titulo.size() <= 160 &&
+        data.tipo is string && data.tipo.size() >= 2 && data.tipo.size() <= 60 &&
+        data.asignatura is string && data.asignatura.size() >= 2 && data.asignatura.size() <= 100 &&
+        data.curso is string && data.curso.size() >= 2 && data.curso.size() <= 80 &&
+        data.tema is string && data.tema.size() >= 2 && data.tema.size() <= 160 &&
+        data.dificultad is string && data.dificultad.size() >= 2 && data.dificultad.size() <= 80 &&
+        data.tiempoEstimado is string && data.tiempoEstimado.size() >= 1 && data.tiempoEstimado.size() <= 60 &&
+        data.nivelesCognitivos is string && data.nivelesCognitivos.size() >= 2 && data.nivelesCognitivos.size() <= 160 &&
+        (!('rubricId' in data) || isValidId(data.rubricId)) &&
+        data.estado in ['Borrador', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios', 'Aprobado', 'Archivado'] &&
+        (!('reviewComment' in data) || (data.reviewComment is string && data.reviewComment.size() <= 1000)) &&
+        (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 100)) &&
+        (!('seccionesPorCorregir' in data) || isValidSectionFlags(data.seccionesPorCorregir)) &&
+        data.actualizadoLabel is string && data.actualizadoLabel.size() >= 1 && data.actualizadoLabel.size() <= 60 &&
+        data.details is map &&
+        isValidHistory(data.historialBasico) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRubric(data) {
+      return data.keys().hasAll(['id', 'institutionId', 'authorUid', 'authorName', 'ownerUid', 'titulo', 'asignatura', 'curso', 'criterios', 'estado', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'institutionId', 'authorUid', 'authorName', 'ownerUid', 'titulo', 'evaluationId', 'asignatura', 'curso', 'criterios', 'estado', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.institutionId) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100 &&
+        isValidId(data.ownerUid) &&
+        data.titulo is string && data.titulo.size() >= 2 && data.titulo.size() <= 160 &&
+        (!('evaluationId' in data) || isValidId(data.evaluationId)) &&
+        data.asignatura is string && data.asignatura.size() >= 2 && data.asignatura.size() <= 100 &&
+        data.curso is string && data.curso.size() >= 2 && data.curso.size() <= 80 &&
+        isValidRubricCriteria(data.criterios) &&
+        data.estado in ['Borrador', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios', 'Aprobado', 'Archivado'] &&
+        isValidHistory(data.historialBasico) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMaterial(data) {
+      return data.keys().hasAll(['id', 'institutionId', 'authorUid', 'authorName', 'ownerUid', 'tipo', 'titulo', 'curso', 'asignatura', 'estado', 'actualizadoLabel', 'details', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'institutionId', 'authorUid', 'authorName', 'ownerUid', 'tipo', 'titulo', 'codigo', 'curso', 'asignatura', 'estado', 'reviewComment', 'reviewedBy', 'seccionesPorCorregir', 'actualizadoLabel', 'details', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.institutionId) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100 &&
+        isValidId(data.ownerUid) &&
+        data.tipo in ['Material adaptado', 'Documento curricular', 'Recurso didáctico'] &&
+        data.titulo is string && data.titulo.size() >= 2 && data.titulo.size() <= 160 &&
+        (!('codigo' in data) || (data.codigo is string && data.codigo.size() <= 40)) &&
+        data.curso is string && data.curso.size() >= 2 && data.curso.size() <= 80 &&
+        data.asignatura is string && data.asignatura.size() >= 2 && data.asignatura.size() <= 100 &&
+        data.estado in ['Borrador', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios', 'Aprobado', 'Archivado'] &&
+        (!('reviewComment' in data) || (data.reviewComment is string && data.reviewComment.size() <= 1000)) &&
+        (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 100)) &&
+        (!('seccionesPorCorregir' in data) || isValidSectionFlags(data.seccionesPorCorregir)) &&
+        data.actualizadoLabel is string && data.actualizadoLabel.size() >= 1 && data.actualizadoLabel.size() <= 60 &&
+        data.details is map &&
+        isValidHistory(data.historialBasico) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInstitutionalRule(data) {
+      return data.keys().hasAll(['id', 'institutionId', 'authorUid', 'authorName', 'clave', 'nombre', 'descripcion', 'activa', 'estado', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'institutionId', 'authorUid', 'authorName', 'clave', 'nombre', 'descripcion', 'ambito', 'requiereRevision', 'activa', 'estado', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.institutionId) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100 &&
+        data.clave is string && data.clave.size() >= 2 && data.clave.size() <= 60 &&
+        data.nombre is string && data.nombre.size() >= 2 && data.nombre.size() <= 120 &&
+        data.descripcion is string && data.descripcion.size() >= 2 && data.descripcion.size() <= 400 &&
+        (!('ambito' in data) || data.ambito in ['planificacion', 'evaluacion', 'material', 'general']) &&
+        (!('requiereRevision' in data) || data.requiereRevision is bool) &&
+        data.activa is bool &&
+        data.estado in ['Activo', 'Inactivo'] &&
+        isValidHistory(data.historialBasico) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInstitutionalConfig(data) {
+      return data.keys().hasAll(['competenciasLomloe', 'actividadesDua', 'rubricaSumativas', 'plantillaActiva', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['competenciasLomloe', 'actividadesDua', 'rubricaSumativas', 'plantillaActiva', 'camposObligatoriosPlanificacion', 'camposObligatoriosEvaluacion', 'formatoPlanificacion', 'formatoEvaluacion', 'updatedBy', 'updatedAt']) &&
+        data.competenciasLomloe is bool &&
+        data.actividadesDua is bool &&
+        data.rubricaSumativas is bool &&
+        data.plantillaActiva is string && data.plantillaActiva.size() >= 2 && data.plantillaActiva.size() <= 40 &&
+        (!('camposObligatoriosPlanificacion' in data) || isValidRequiredFieldsList(data.camposObligatoriosPlanificacion)) &&
+        (!('camposObligatoriosEvaluacion' in data) || isValidRequiredFieldsList(data.camposObligatoriosEvaluacion)) &&
+        (!('formatoPlanificacion' in data) || (data.formatoPlanificacion is string && data.formatoPlanificacion.size() <= 400)) &&
+        (!('formatoEvaluacion' in data) || (data.formatoEvaluacion is string && data.formatoEvaluacion.size() <= 400)) &&
+        isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTemplate(data) {
+      return data.keys().hasAll(['id', 'institutionId', 'authorUid', 'authorName', 'codigo', 'titulo', 'etapa', 'camposObligatorios', 'activa', 'estado', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'institutionId', 'authorUid', 'authorName', 'codigo', 'titulo', 'etapa', 'tipoRecurso', 'formato', 'camposObligatorios', 'activa', 'estado', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.institutionId) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100 &&
+        data.codigo is string && data.codigo.size() >= 2 && data.codigo.size() <= 40 &&
+        data.titulo is string && data.titulo.size() >= 2 && data.titulo.size() <= 160 &&
+        data.etapa is string && data.etapa.size() >= 2 && data.etapa.size() <= 80 &&
+        (!('tipoRecurso' in data) || data.tipoRecurso in ['planificacion', 'evaluacion', 'general']) &&
+        (!('formato' in data) || (data.formato is string && data.formato.size() <= 300)) &&
+        isValidTemplateFields(data.camposObligatorios) &&
+        data.activa is bool &&
+        data.estado in ['Aprobado', 'Borrador', 'Archivado'] &&
+        isValidHistory(data.historialBasico) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReviewComment(data) {
+      return data.keys().hasAll(['id', 'institutionId', 'authorUid', 'authorName', 'authorRole', 'targetCollection', 'targetId', 'targetOwnerUid', 'targetTitle', 'accion', 'texto', 'visibility', 'estado', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'institutionId', 'authorUid', 'authorName', 'authorRole', 'targetCollection', 'targetId', 'targetOwnerUid', 'targetTitle', 'accion', 'texto', 'seccionesPorCorregir', 'visibility', 'estado', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.institutionId) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100 &&
+        data.authorRole in ['docente', 'coordinador', 'administrador'] &&
+        data.targetCollection in ['lessonPlans', 'evaluations', 'rubrics', 'materials'] &&
+        isValidId(data.targetId) &&
+        isValidId(data.targetOwnerUid) &&
+        data.targetTitle is string && data.targetTitle.size() >= 2 && data.targetTitle.size() <= 160 &&
+        data.accion in ['comentario', 'devuelto', 'aprobado'] &&
+        data.texto is string && data.texto.size() >= 1 && data.texto.size() <= 1000 &&
+        (!('seccionesPorCorregir' in data) || isValidSectionFlags(data.seccionesPorCorregir)) &&
+        data.visibility == 'reviewers' &&
+        data.estado in ['Activo', 'Resuelto'] &&
+        isValidHistory(data.historialBasico) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidVersionHistory(data) {
+      return data.keys().hasAll(['id', 'institutionId', 'authorUid', 'authorName', 'entityType', 'entityId', 'entityTitle', 'targetOwnerUid', 'versionNumber', 'changeSummary', 'estado', 'snapshot', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'institutionId', 'authorUid', 'authorName', 'entityType', 'entityId', 'entityTitle', 'targetOwnerUid', 'versionNumber', 'changeSummary', 'estado', 'snapshot', 'historialBasico', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.institutionId) &&
+        isValidId(data.authorUid) &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100 &&
+        data.entityType in ['planificacion', 'evaluacion', 'rubrica', 'material', 'plantilla', 'regla', 'curso', 'asignatura', 'institucion', 'usuario'] &&
+        isValidId(data.entityId) &&
+        data.entityTitle is string && data.entityTitle.size() >= 2 && data.entityTitle.size() <= 160 &&
+        isValidId(data.targetOwnerUid) &&
+        data.versionNumber is number && data.versionNumber >= 1 &&
+        data.changeSummary is string && data.changeSummary.size() >= 2 && data.changeSummary.size() <= 300 &&
+        data.estado in ['Borrador', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios', 'Aprobado', 'Archivado', 'Activo', 'Inactivo', 'Suspendido'] &&
+        data.snapshot is map &&
+        isValidHistory(data.historialBasico) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['actorUid', 'actor', 'accion', 'fecha', 'visibility', 'createdAt']) &&
+        data.keys().hasOnly(['actorUid', 'actor', 'accion', 'fecha', 'visibility', 'createdAt']) &&
+        isValidId(data.actorUid) &&
+        data.actor is string && data.actor.size() >= 2 && data.actor.size() <= 100 &&
+        data.accion is string && data.accion.size() >= 2 && data.accion.size() <= 300 &&
+        data.fecha is string && data.fecha.size() >= 1 && data.fecha.size() <= 40 &&
+        data.visibility == 'staff' &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['id', 'institutionId', 'recipientUid', 'recipientName', 'actorUid', 'actorName', 'resourceId', 'resourceType', 'resourceTitle', 'targetScreen', 'decision', 'newStatus', 'message', 'flaggedSectionsCount', 'leida', 'createdAtLabel', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'institutionId', 'recipientUid', 'recipientName', 'actorUid', 'actorName', 'resourceId', 'resourceType', 'resourceTitle', 'targetScreen', 'decision', 'newStatus', 'message', 'flaggedSectionsCount', 'leida', 'createdAtLabel', 'readAtLabel', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        isValidId(data.institutionId) &&
+        isValidId(data.recipientUid) &&
+        data.recipientName is string && data.recipientName.size() >= 2 && data.recipientName.size() <= 100 &&
+        isValidId(data.actorUid) &&
+        data.actorName is string && data.actorName.size() >= 2 && data.actorName.size() <= 100 &&
+        isValidId(data.resourceId) &&
+        data.resourceType in ['Planificación', 'Evaluación', 'Material adaptado'] &&
+        data.resourceTitle is string && data.resourceTitle.size() >= 2 && data.resourceTitle.size() <= 160 &&
+        data.targetScreen in ['plan-editor', 'evaluation-viewer', 'material-adapter'] &&
+        data.decision in ['aprobado', 'devuelto'] &&
+        data.newStatus in ['Aprobado', 'Devuelto para cambios'] &&
+        data.message is string && data.message.size() >= 2 && data.message.size() <= 1000 &&
+        data.flaggedSectionsCount is number && data.flaggedSectionsCount >= 0 && data.flaggedSectionsCount <= 20 &&
+        data.leida is bool &&
+        data.createdAtLabel is string && data.createdAtLabel.size() >= 1 && data.createdAtLabel.size() <= 60 &&
+        (!('readAtLabel' in data) || (data.readAtLabel is string && data.readAtLabel.size() <= 60)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Connection Check Document ---
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    // --- 1. Institutions ---
+    match /institutions/{institutionId} {
+      allow get: if isSignedIn() && isVerifiedEmail() && isValidId(institutionId);
+      allow list: if isSignedIn() && isVerifiedEmail() && resource.data.estado in ['Activo', 'Inactivo'];
+
+      allow create: if isAdmin() && isValidId(institutionId) &&
+        isValidInstitution(incoming()) &&
+        incoming().id == institutionId &&
+        incoming().institutionId == institutionId &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() && isValidId(institutionId) &&
+        isValidInstitution(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().institutionId == existing().institutionId &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['nombre', 'codigo', 'ciudad', 'etapas', 'anioAcademico', 'estado', 'historialBasico', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // --- 2. User Roles (Usuarios, no PII) ---
+    match /userRoles/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin() || isCoordinator());
+      allow list: if isSignedIn() && isVerifiedEmail() && (
+        isBootstrapAdmin() ||
+        resource.data.uid == request.auth.uid ||
+        resource.data.active == true
+      );
+
+      allow create: if isSignedIn() && isVerifiedEmail() && isValidId(userId) &&
+        isValidUserRole(incoming()) &&
+        incoming().id == userId &&
+        incoming().uid == userId &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            request.auth.uid == userId &&
+            incoming().active == true &&
+            incoming().estado == 'Activo' &&
+            (
+              incoming().role == 'docente' ||
+              (isBootstrapAdmin() && incoming().role == 'administrador')
+            )
+          ) ||
+          isAdmin()
+        );
+
+      allow update: if isSignedIn() && isVerifiedEmail() && isValidId(userId) &&
+        isValidUserRole(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().uid == existing().uid &&
+        incoming().institutionId == existing().institutionId &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'initials', 'departmentOrRole', 'role', 'active', 'estado', 'historialBasico', 'updatedAt'])) ||
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'initials', 'departmentOrRole', 'historialBasico', 'updatedAt']))
+        );
+
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    // --- Staff Private PII (Isolated Split Collection) ---
+    match /users/{userId}/private/{docId} {
+      allow get: if isValidId(userId) && isValidId(docId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && isVerifiedEmail() && (isBootstrapAdmin() || resource.data.uid == request.auth.uid);
+
+      allow create: if isSignedIn() && isVerifiedEmail() && isValidId(userId) && docId == 'info' &&
+        isValidUserPrivateInfo(incoming()) &&
+        incoming().uid == userId &&
+        (request.auth.uid == userId || isAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() && isVerifiedEmail() && isValidId(userId) && docId == 'info' &&
+        isValidUserPrivateInfo(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (isOwner(userId) || isAdmin()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(userId) && isValidId(docId);
+    }
+
+    // --- 3. Courses (Cursos) ---
+    match /courses/{courseId} {
+      allow get: if isSignedIn() && isVerifiedEmail() && isValidId(courseId);
+      allow list: if isSignedIn() && isVerifiedEmail() && resource.data.active is bool;
+
+      allow create: if isAdmin() && isValidId(courseId) &&
+        isValidCourse(incoming()) &&
+        incoming().id == courseId &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() && isValidId(courseId) &&
+        isValidCourse(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().institutionId == existing().institutionId &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['nombre', 'etapa', 'grupo', 'active', 'estado', 'historialBasico', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(courseId);
+    }
+
+    // --- 4. Subjects (Asignaturas) ---
+    match /subjects/{subjectId} {
+      allow get: if isSignedIn() && isVerifiedEmail() && isValidId(subjectId);
+      allow list: if isSignedIn() && isVerifiedEmail() && resource.data.active is bool;
+
+      allow create: if isAdmin() && isValidId(subjectId) &&
+        isValidSubject(incoming()) &&
+        incoming().id == subjectId &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() && isValidId(subjectId) &&
+        isValidSubject(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().institutionId == existing().institutionId &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['codigo', 'nombre', 'departamento', 'etapa', 'active', 'estado', 'historialBasico', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(subjectId);
+    }
+
+    // --- 5. Lesson Plans (Planificaciones) ---
+    match /lessonPlans/{planId} {
+      allow get: if isValidId(planId) && isSignedIn() && isVerifiedEmail() && (
+        isAdmin() ||
+        isCoordinator() ||
+        existing().ownerUid == request.auth.uid ||
+        existing().estado == 'Aprobado'
+      );
+      allow list: if isSignedIn() && isVerifiedEmail() && (
+        isBootstrapAdmin() ||
+        resource.data.ownerUid == request.auth.uid ||
+        resource.data.estado in ['Aprobado', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios']
+      );
+
+      allow create: if isActiveStaff() && isValidId(planId) &&
+        isValidLessonPlan(incoming()) &&
+        incoming().id == planId &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().estado in ['Borrador', 'En revisión', 'Pendiente de revisión'] ||
+          isAdmin()
+        );
+
+      allow update: if isActiveStaff() && isValidId(planId) &&
+        isValidLessonPlan(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().institutionId == existing().institutionId &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (existing().estado != 'Archivado' || isAdmin()) &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['titulo', 'curso', 'asignatura', 'nivel', 'plantilla', 'tiempoEstimado', 'cumplimiento', 'estado', 'reviewComment', 'reviewedBy', 'seccionesPorCorregir', 'actualizadoLabel', 'details', 'historialBasico', 'updatedAt'])
+          ) ||
+          (
+            isCoordinator() &&
+            incoming().estado in ['Aprobado', 'Borrador', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['estado', 'reviewComment', 'reviewedBy', 'seccionesPorCorregir', 'actualizadoLabel', 'historialBasico', 'updatedAt'])
+          ) ||
+          (
+            existing().ownerUid == request.auth.uid &&
+            existing().estado in ['Borrador', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios'] &&
+            incoming().estado in ['Borrador', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios', 'Archivado'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['titulo', 'curso', 'asignatura', 'nivel', 'plantilla', 'tiempoEstimado', 'cumplimiento', 'estado', 'seccionesPorCorregir', 'actualizadoLabel', 'details', 'historialBasico', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(planId) && (
+        isAdmin() ||
+        (isActiveStaff() && existing().ownerUid == request.auth.uid && existing().estado == 'Borrador')
+      );
+    }
+
+    // --- 6. Evaluations (Evaluaciones) ---
+    match /evaluations/{evalId} {
+      allow get: if isValidId(evalId) && isSignedIn() && isVerifiedEmail() && (
+        isAdmin() ||
+        isCoordinator() ||
+        existing().ownerUid == request.auth.uid ||
+        existing().estado == 'Aprobado'
+      );
+      allow list: if isSignedIn() && isVerifiedEmail() && (
+        isBootstrapAdmin() ||
+        resource.data.ownerUid == request.auth.uid ||
+        resource.data.estado in ['Aprobado', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios']
+      );
+
+      allow create: if isActiveStaff() && isValidId(evalId) &&
+        isValidEvaluation(incoming()) &&
+        incoming().id == evalId &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().estado in ['Borrador', 'En revisión', 'Pendiente de revisión'] ||
+          isAdmin()
+        );
+
+      allow update: if isActiveStaff() && isValidId(evalId) &&
+        isValidEvaluation(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().institutionId == existing().institutionId &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (existing().estado != 'Archivado' || isAdmin()) &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['titulo', 'tipo', 'asignatura', 'curso', 'tema', 'dificultad', 'tiempoEstimado', 'nivelesCognitivos', 'rubricId', 'estado', 'reviewComment', 'reviewedBy', 'seccionesPorCorregir', 'actualizadoLabel', 'details', 'historialBasico', 'updatedAt'])
+          ) ||
+          (
+            isCoordinator() &&
+            incoming().estado in ['Aprobado', 'Borrador', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['estado', 'reviewComment', 'reviewedBy', 'seccionesPorCorregir', 'actualizadoLabel', 'historialBasico', 'updatedAt'])
+          ) ||
+          (
+            existing().ownerUid == request.auth.uid &&
+            existing().estado in ['Borrador', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios'] &&
+            incoming().estado in ['Borrador', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios', 'Archivado'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['titulo', 'tipo', 'asignatura', 'curso', 'tema', 'dificultad', 'tiempoEstimado', 'nivelesCognitivos', 'rubricId', 'estado', 'seccionesPorCorregir', 'actualizadoLabel', 'details', 'historialBasico', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(evalId) && (
+        isAdmin() ||
+        (isActiveStaff() && existing().ownerUid == request.auth.uid && existing().estado == 'Borrador')
+      );
+    }
+
+    // --- 7. Rubrics (Rúbricas) ---
+    match /rubrics/{rubricId} {
+      allow get: if isValidId(rubricId) && isSignedIn() && isVerifiedEmail() && (
+        isAdmin() ||
+        isCoordinator() ||
+        existing().ownerUid == request.auth.uid ||
+        existing().estado == 'Aprobado'
+      );
+      allow list: if isSignedIn() && isVerifiedEmail() && (
+        isBootstrapAdmin() ||
+        resource.data.ownerUid == request.auth.uid ||
+        resource.data.estado in ['Aprobado', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios']
+      );
+
+      allow create: if isActiveStaff() && isValidId(rubricId) &&
+        isValidRubric(incoming()) &&
+        incoming().id == rubricId &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().estado in ['Borrador', 'En revisión', 'Pendiente de revisión'] ||
+          isAdmin()
+        );
+
+      allow update: if isActiveStaff() && isValidId(rubricId) &&
+        isValidRubric(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().institutionId == existing().institutionId &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (existing().estado != 'Archivado' || isAdmin()) &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['titulo', 'evaluationId', 'asignatura', 'curso', 'criterios', 'estado', 'historialBasico', 'updatedAt'])
+          ) ||
+          (
+            isCoordinator() &&
+            incoming().estado in ['Aprobado', 'Borrador', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['estado', 'historialBasico', 'updatedAt'])
+          ) ||
+          (
+            existing().ownerUid == request.auth.uid &&
+            existing().estado in ['Borrador', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios'] &&
+            incoming().estado in ['Borrador', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios', 'Archivado'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['titulo', 'evaluationId', 'asignatura', 'curso', 'criterios', 'estado', 'historialBasico', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(rubricId) && (
+        isAdmin() ||
+        (isActiveStaff() && existing().ownerUid == request.auth.uid && existing().estado == 'Borrador')
+      );
+    }
+
+    // --- 8. Materials (Materiales adaptados y documentos curriculares) ---
+    match /materials/{materialId} {
+      allow get: if isValidId(materialId) && isSignedIn() && isVerifiedEmail() && (
+        isAdmin() ||
+        isCoordinator() ||
+        existing().ownerUid == request.auth.uid ||
+        existing().estado == 'Aprobado'
+      );
+      allow list: if isSignedIn() && isVerifiedEmail() && (
+        isBootstrapAdmin() ||
+        resource.data.ownerUid == request.auth.uid ||
+        resource.data.estado in ['Aprobado', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios']
+      );
+
+      allow create: if isActiveStaff() && isValidId(materialId) &&
+        isValidMaterial(incoming()) &&
+        incoming().id == materialId &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            incoming().tipo in ['Material adaptado', 'Recurso didáctico'] &&
+            (incoming().estado in ['Borrador', 'En revisión', 'Pendiente de revisión'] || isAdmin())
+          ) ||
+          (
+            (isCoordinator() || isAdmin()) &&
+            incoming().tipo == 'Documento curricular'
+          )
+        );
+
+      allow update: if isActiveStaff() && isValidId(materialId) &&
+        isValidMaterial(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().institutionId == existing().institutionId &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().tipo == existing().tipo &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (existing().estado != 'Archivado' || isAdmin() || (isCoordinator() && existing().tipo == 'Documento curricular')) &&
+        (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['titulo', 'codigo', 'curso', 'asignatura', 'estado', 'reviewComment', 'reviewedBy', 'seccionesPorCorregir', 'actualizadoLabel', 'details', 'historialBasico', 'updatedAt'])
+          ) ||
+          (
+            isCoordinator() &&
+            existing().tipo == 'Documento curricular' &&
+            incoming().estado in ['Aprobado', 'Archivado'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['titulo', 'codigo', 'curso', 'asignatura', 'estado', 'actualizadoLabel', 'details', 'historialBasico', 'updatedAt'])
+          ) ||
+          (
+            isCoordinator() &&
+            existing().tipo in ['Material adaptado', 'Recurso didáctico'] &&
+            incoming().estado in ['Aprobado', 'Borrador', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['estado', 'reviewComment', 'reviewedBy', 'seccionesPorCorregir', 'actualizadoLabel', 'historialBasico', 'updatedAt'])
+          ) ||
+          (
+            existing().ownerUid == request.auth.uid &&
+            existing().estado in ['Borrador', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios'] &&
+            incoming().estado in ['Borrador', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios', 'Archivado'] &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['titulo', 'curso', 'asignatura', 'estado', 'seccionesPorCorregir', 'actualizadoLabel', 'details', 'historialBasico', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isValidId(materialId) && (
+        isAdmin() ||
+        (isActiveStaff() && existing().ownerUid == request.auth.uid && existing().estado == 'Borrador')
+      );
+    }
+
+    // --- 9. Institutional Rules (Reglas institucionales) & Config ---
+    match /institutionalRules/{ruleId} {
+      allow get: if isSignedIn() && isVerifiedEmail() && isValidId(ruleId);
+      allow list: if isSignedIn() && isVerifiedEmail() && resource.data.estado in ['Activo', 'Inactivo'];
+
+      allow create: if (isCoordinator() || isAdmin()) && isValidId(ruleId) &&
+        isValidInstitutionalRule(incoming()) &&
+        incoming().id == ruleId &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if (isCoordinator() || isAdmin()) && isValidId(ruleId) &&
+        isValidInstitutionalRule(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().institutionId == existing().institutionId &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().clave == existing().clave &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['nombre', 'descripcion', 'ambito', 'requiereRevision', 'activa', 'estado', 'historialBasico', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(ruleId);
+    }
+
+    match /institutionalConfig/{configId} {
+      allow get: if isSignedIn() && isVerifiedEmail() && isValidId(configId);
+      allow list: if isSignedIn() && isVerifiedEmail() && resource.data.plantillaActiva is string;
+
+      allow create: if (isCoordinator() || isAdmin()) && isValidId(configId) &&
+        isValidInstitutionalConfig(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+
+      allow update: if (isCoordinator() || isAdmin()) && isValidId(configId) &&
+        isValidInstitutionalConfig(incoming()) &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['competenciasLomloe', 'actividadesDua', 'rubricaSumativas', 'plantillaActiva', 'camposObligatoriosPlanificacion', 'camposObligatoriosEvaluacion', 'formatoPlanificacion', 'formatoEvaluacion', 'updatedBy', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // --- 10. Official Templates (Plantillas) ---
+    match /templates/{templateId} {
+      allow get: if isSignedIn() && isVerifiedEmail() && isValidId(templateId);
+      allow list: if isSignedIn() && isVerifiedEmail() && resource.data.estado in ['Aprobado', 'Borrador', 'Archivado'];
+
+      allow create: if (isCoordinator() || isAdmin()) && isValidId(templateId) &&
+        isValidTemplate(incoming()) &&
+        incoming().id == templateId &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if (isCoordinator() || isAdmin()) && isValidId(templateId) &&
+        isValidTemplate(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().institutionId == existing().institutionId &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['codigo', 'titulo', 'etapa', 'tipoRecurso', 'formato', 'camposObligatorios', 'activa', 'estado', 'historialBasico', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(templateId);
+    }
+
+    // --- 11. Review Comments (Comentarios de revisión) ---
+    match /reviewComments/{commentId} {
+      allow get: if isValidId(commentId) && isSignedIn() && isVerifiedEmail() && (
+        isAdmin() ||
+        isCoordinator() ||
+        existing().targetOwnerUid == request.auth.uid ||
+        existing().authorUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && isVerifiedEmail() && (
+        isBootstrapAdmin() ||
+        resource.data.authorUid == request.auth.uid ||
+        resource.data.targetOwnerUid == request.auth.uid ||
+        resource.data.visibility == 'reviewers'
+      );
+
+      allow create: if (isCoordinator() || isAdmin()) && isValidId(commentId) &&
+        isValidReviewComment(incoming()) &&
+        incoming().id == commentId &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if (isCoordinator() || isAdmin()) && isValidId(commentId) &&
+        isValidReviewComment(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().institutionId == existing().institutionId &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().targetCollection == existing().targetCollection &&
+        incoming().targetId == existing().targetId &&
+        incoming().targetOwnerUid == existing().targetOwnerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['estado', 'historialBasico', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(commentId);
+    }
+
+    // --- 12. Version History (Historial de versiones - Append-only) ---
+    match /versionHistory/{versionId} {
+      allow get: if isValidId(versionId) && isSignedIn() && isVerifiedEmail() && (
+        isAdmin() ||
+        isCoordinator() ||
+        existing().targetOwnerUid == request.auth.uid ||
+        existing().authorUid == request.auth.uid ||
+        existing().estado == 'Aprobado'
+      );
+      allow list: if isSignedIn() && isVerifiedEmail() && (
+        isBootstrapAdmin() ||
+        resource.data.authorUid == request.auth.uid ||
+        resource.data.targetOwnerUid == request.auth.uid ||
+        resource.data.estado in ['Aprobado', 'En revisión', 'Pendiente de revisión', 'Devuelto para cambios']
+      );
+
+      allow create: if isActiveStaff() && isValidId(versionId) &&
+        isValidVersionHistory(incoming()) &&
+        incoming().id == versionId &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    // --- Global Audit Logs (Append-only) ---
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && (isAdmin() || isCoordinator());
+      allow list: if isSignedIn() && isVerifiedEmail() && (
+        isBootstrapAdmin() ||
+        resource.data.actorUid == request.auth.uid ||
+        resource.data.visibility == 'staff'
+      );
+
+      allow create: if isActiveStaff() && isValidId(logId) &&
+        isValidAuditLog(incoming()) &&
+        incoming().actorUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update, delete: if false;
+    }
+
+    // --- 13. Teacher Review Notifications ---
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && isSignedIn() && isVerifiedEmail() && (
+        isAdmin() ||
+        existing().recipientUid == request.auth.uid ||
+        existing().actorUid == request.auth.uid
+      );
+      allow list: if isSignedIn() && isVerifiedEmail() && (
+        isBootstrapAdmin() ||
+        resource.data.recipientUid == request.auth.uid ||
+        resource.data.actorUid == request.auth.uid
+      );
+
+      allow create: if (isCoordinator() || isAdmin()) && isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        incoming().id == notificationId &&
+        incoming().actorUid == request.auth.uid &&
+        incoming().leida == false &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isSignedIn() && isVerifiedEmail() && isValidId(notificationId) &&
+        isValidNotification(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().institutionId == existing().institutionId &&
+        incoming().recipientUid == existing().recipientUid &&
+        incoming().actorUid == existing().actorUid &&
+        incoming().resourceId == existing().resourceId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (existing().recipientUid == request.auth.uid || isAdmin()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['leida', 'readAtLabel', 'updatedAt']);
+
+      allow delete: if isAdmin() && isValidId(notificationId);
+    }
+  }
+}

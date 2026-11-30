@@ -1,0 +1,432 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Evaluación generada — AulaNexo</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c270aa1e3668ff65===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#047857',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1FAE5',
+        'on-success-container': '#065F46',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#DBEAFE',
+        'on-info-container': '#1E40AF',
+        'light-primary': '#1B256B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E0E7FF',
+        'light-on-primary-container': '#1B256B',
+        'light-secondary': '#0F766E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CCFBF1',
+        'light-on-secondary-container': '#115E59',
+        'light-tertiary': '#2E3A8C',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#EEF2FF',
+        'light-on-tertiary-container': '#1E2B7A',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#7F1D1D',
+        'light-background': '#F4F6F9',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F4F6F9',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EBF0F5',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#334155',
+        'light-outline': '#475569',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#1E293B',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#A5B4FC',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Barra lateral fija -->
+    <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant/60 min-h-screen justify-between p-4">
+      <div class="flex flex-col gap-6">
+        <a href="../panel-docente/PanelDocente.html" class="flex items-center gap-2.5 px-2 py-1 rounded">
+          <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">school</span>
+          </div>
+          <div>
+            <span class="font-title text-title-lg text-light-on-surface block leading-none">AulaNexo</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant block mt-0.5">Colegio San Marcos</span>
+          </div>
+        </a>
+
+        <nav aria-label="Navegación principal" class="flex flex-col gap-1">
+          <a href="../panel-docente/PanelDocente.html" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+            <span>Inicio</span>
+          </a>
+          <a href="../asistente-planificacion/AsistentePlanificacion.html" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+            <span>Planificaciones</span>
+          </a>
+          <a href="../creador-evaluaciones/CreadorEvaluaciones.html" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment</span>
+            <span>Evaluaciones</span>
+          </a>
+          <a href="../adaptar-material/AdaptarMaterial.html" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+            <span>Adaptar material</span>
+          </a>
+          <a href="../biblioteca-institucional/BibliotecaInstitucional.html" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder_shared</span>
+            <span>Biblioteca</span>
+          </a>
+          <a href="../panel-docente/PanelDocente.html#cursos" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+            <span>Mis cursos</span>
+          </a>
+        </nav>
+
+        <div class="pt-4 border-t border-light-outline-variant/60 flex flex-col gap-1">
+          <a href="../coordinacion-admin/CoordinacionAdmin.html" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">admin_panel_settings</span>
+            <span>Coordinación</span>
+          </a>
+          <a href="../estados-sistema/EstadosSistema.html" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+            <span>Ayuda</span>
+          </a>
+          <a href="../coordinacion-admin/CoordinacionAdmin.html#configuracion" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            <span>Configuración</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-light-outline-variant/60 flex items-center justify-between gap-2 px-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center font-label text-label-md shrink-0">EM</div>
+          <div class="min-w-0">
+            <p class="font-label text-label-md text-light-on-surface truncate">Prof. Elena Morales</p>
+            <p class="font-label text-label-sm text-light-on-surface-variant truncate">Biología y Geología</p>
+          </div>
+        </div>
+        <a href="../inicio-sesion/InicioSesion.html" aria-label="Cerrar sesión" class="p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[18px]">logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0 pb-24 lg:pb-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col gap-6">
+        <!-- Cabecera -->
+        <header class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <a href="../creador-evaluaciones/CreadorEvaluaciones.html" class="inline-flex items-center gap-1 text-light-primary font-label text-label-md hover:underline">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+                <span>Volver al creador</span>
+              </a>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-md">Formativa · 8 preguntas</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant/60 font-label text-label-md">Dificultad media</span>
+            </div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">La célula eucariota y sus orgánulos</h1>
+            <p class="font-body text-body-sm text-light-on-surface-variant">2.º ESO · Biología y Geología · Niveles cognitivos: Comprensión, Aplicación y Análisis</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="mostrarAviso(&#39;Evaluación exportada en formato PDF (versión estudiante y clave docente).&#39;)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-lg hover:bg-light-surface-container-low">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">picture_as_pdf</span>
+              <span>Exportar PDF</span>
+            </button>
+            <button type="button" onclick="mostrarAviso(&#39;Evaluación guardada en la Biblioteca Institucional.&#39;)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:bg-light-tertiary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">bookmark_add</span>
+              <span>Guardar en biblioteca</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Aviso -->
+        <div id="aviso-eval" role="status" class="hidden items-center justify-between gap-3 p-3.5 rounded-md bg-success-container border border-success/30 text-on-success-container">
+          <div class="flex items-center gap-2.5">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+            <span id="aviso-eval-texto" class="font-body text-body-md"></span>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;aviso-eval&#39;).classList.add(&#39;hidden&#39;)" aria-label="Cerrar aviso">
+            <span class="material-symbols-outlined text-[18px]">close</span>
+          </button>
+        </div>
+
+        <!-- Pestañas: Vista del estudiante / Clave del docente / Editor de rúbrica -->
+        <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+          <div role="tablist" aria-label="Vistas de evaluación" class="flex flex-wrap items-center gap-1 border-b border-light-outline-variant">
+            <button role="tab" id="tab-est" aria-selected="true" onclick="cambiarTab(&#39;est&#39;)" class="px-4 py-2.5 border-b-2 border-light-primary text-light-primary font-label text-label-lg">Vista del estudiante</button>
+            <button role="tab" id="tab-doc" aria-selected="false" onclick="cambiarTab(&#39;doc&#39;)" class="px-4 py-2.5 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">Clave del docente</button>
+            <button role="tab" id="tab-rub" aria-selected="false" onclick="cambiarTab(&#39;rub&#39;)" class="px-4 py-2.5 border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-lg">Editor de rúbrica</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+          <!-- Contenido de la pestaña activa (2 cols) -->
+          <div class="xl:col-span-2">
+            <!-- Panel 1: Vista del estudiante -->
+            <section id="panel-est" role="tabpanel" class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant/60 shadow-sm p-6 flex flex-col gap-6">
+              <div class="border-b border-light-outline-variant/40 pb-4 flex items-center justify-between">
+                <div>
+                  <h2 class="font-title text-title-lg text-light-on-surface">Prueba formativa: La célula eucariota</h2>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Nombre y apellidos: _____________________________ · Fecha: ___/___/2026</p>
+                </div>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant">Tiempo: 25 min</span>
+              </div>
+
+              <!-- Pregunta 1 -->
+              <article class="flex flex-col gap-2.5 p-4 rounded-md bg-light-surface-container-low/50 border border-light-outline-variant/50">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="font-label text-label-md text-light-primary">Pregunta 1 · Opción múltiple</span>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm">Nivel: Comprensión</span>
+                    <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Dificultad básica</span>
+                  </div>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface font-medium">¿Qué orgánulo celular es responsable de generar la mayor parte de la energía (ATP) mediante la respiración celular?</p>
+                <ul class="flex flex-col gap-1.5 pl-1 font-body text-body-md text-light-on-surface-variant">
+                  <li>A) Aparato de Golgi</li>
+                  <li>B) Mitocondria</li>
+                  <li>C) Lisosoma</li>
+                  <li>D) Retículo endoplasmático liso</li>
+                </ul>
+              </article>
+
+              <!-- Pregunta 2 -->
+              <article class="flex flex-col gap-2.5 p-4 rounded-md bg-light-surface-container-low/50 border border-light-outline-variant/50">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="font-label text-label-md text-light-primary">Pregunta 2 · Verdadero o falso</span>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm">Nivel: Comprensión</span>
+                    <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Dificultad básica</span>
+                  </div>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface font-medium">Las células eucariotas vegetales poseen pared celular de celulosa y cloroplastos, mientras que las células animales carecen de ambos.</p>
+                <p class="font-body text-body-sm text-light-on-surface-variant">[ ] Verdadero     [ ] Falso</p>
+              </article>
+
+              <!-- Pregunta 3 -->
+              <article class="flex flex-col gap-2.5 p-4 rounded-md bg-light-surface-container-low/50 border border-light-outline-variant/50">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="font-label text-label-md text-light-primary">Pregunta 3 · Respuesta abierta</span>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Nivel: Análisis</span>
+                    <span class="px-2 py-0.5 rounded-full bg-light-surface-container text-light-on-surface-variant font-label text-label-sm">Dificultad media</span>
+                  </div>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface font-medium">Explica qué le ocurriría a una célula si se bloqueara por completo la función de sus ribosomas. Justifica tu respuesta en 3 o 4 líneas.</p>
+              </article>
+            </section>
+
+            <!-- Panel 2: Clave del docente (solo profesorado) -->
+            <section id="panel-doc" role="tabpanel" class="hidden bg-light-surface-container-lowest rounded-md border border-light-outline-variant/60 shadow-sm p-6 flex-col gap-4">
+              <div role="alert" class="flex items-center gap-2.5 p-3 rounded-md bg-light-primary-container/60 text-light-on-primary-container">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
+                <span class="font-label text-label-md">Documento exclusivo para el docente. No se incluye en la hoja del estudiante.</span>
+              </div>
+              <div class="divide-y divide-light-outline-variant/40">
+                <div class="py-3 flex flex-col gap-1">
+                  <p class="font-title text-title-md text-light-on-surface">Pregunta 1 — Respuesta correcta: B) Mitocondria</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Criterio asociado: CE 1.2. La mitocondria realiza la respiración aerobia y produce ATP.</p>
+                </div>
+                <div class="py-3 flex flex-col gap-1">
+                  <p class="font-title text-title-md text-light-on-surface">Pregunta 2 — Respuesta correcta: Verdadero</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Criterio asociado: CE 1.3. Diferenciación estructural entre célula animal y vegetal.</p>
+                </div>
+                <div class="py-3 flex flex-col gap-1">
+                  <p class="font-title text-title-md text-light-on-surface">Pregunta 3 — Guía de corrección abierta (2 puntos)</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Debe mencionar que los ribosomas sintetizan proteínas; sin ellas, la célula no podría reparar estructuras ni producir enzimas vitales.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Panel 3: Editor de rúbrica -->
+            <section id="panel-rub" role="tabpanel" class="hidden bg-light-surface-container-lowest rounded-md border border-light-outline-variant/60 shadow-sm p-6 flex-col gap-4">
+              <header class="flex items-center justify-between gap-2">
+                <h2 class="font-title text-title-lg text-light-on-surface">Rúbrica de evaluación (Pregunta abierta)</h2>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant">Escala 1–4</span>
+              </header>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse border border-light-outline-variant/60">
+                  <thead class="bg-light-surface-container-low">
+                    <tr>
+                      <th class="p-3 border border-light-outline-variant/60 font-label text-label-md">Criterio</th>
+                      <th class="p-3 border border-light-outline-variant/60 font-label text-label-md">Excelente (4)</th>
+                      <th class="p-3 border border-light-outline-variant/60 font-label text-label-md">Adecuado (3)</th>
+                      <th class="p-3 border border-light-outline-variant/60 font-label text-label-md">En proceso (2)</th>
+                    </tr>
+                  </thead>
+                  <tbody class="font-body text-body-sm">
+                    <tr>
+                      <td class="p-3 border border-light-outline-variant/60 font-medium">Precisión científica</td>
+                      <td class="p-3 border border-light-outline-variant/60" contenteditable="true">Relaciona ribosomas, síntesis proteica y función enzimática con claridad.</td>
+                      <td class="p-3 border border-light-outline-variant/60" contenteditable="true">Identifica la síntesis de proteínas pero omite consecuencias celulares.</td>
+                      <td class="p-3 border border-light-outline-variant/60" contenteditable="true">Confunde el orgánulo o responde de forma incompleta.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <!-- Panel de acciones rápidas sobre la evaluación -->
+          <aside class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant/60 shadow-sm p-6 flex flex-col gap-3">
+            <h2 class="font-title text-title-md text-light-on-surface pb-2 border-b border-light-outline-variant/40">Ajustes de la evaluación</h2>
+            <button type="button" onclick="mostrarAviso(&#39;Se ha regenerado la pregunta 3 manteniendo el mismo criterio curricular.&#39;)" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded border border-light-outline-variant/70 hover:border-light-primary hover:bg-light-surface-container-low text-left font-label text-label-lg text-light-on-surface">
+              <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">refresh</span>
+              <span>Regenerar pregunta</span>
+            </button>
+            <button type="button" onclick="mostrarAviso(&#39;Dificultad ajustada a nivel avanzado (análisis y síntesis).&#39;)" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded border border-light-outline-variant/70 hover:border-light-primary hover:bg-light-surface-container-low text-left font-label text-label-lg text-light-on-surface">
+              <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">signal_cellular_alt</span>
+              <span>Cambiar dificultad</span>
+            </button>
+            <button type="button" onclick="mostrarAviso(&#39;Enunciados adaptados a lectura fácil para todo el grupo.&#39;)" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded border border-light-outline-variant/70 hover:border-light-primary hover:bg-light-surface-container-low text-left font-label text-label-lg text-light-on-surface">
+              <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">translate</span>
+              <span>Adaptar lenguaje</span>
+            </button>
+            <button type="button" onclick="cambiarTab(&#39;rub&#39;); mostrarAviso(&#39;Rúbrica oficial añadida y lista para editar.&#39;)" class="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded border border-light-outline-variant/70 hover:border-light-primary hover:bg-light-surface-container-low text-left font-label text-label-lg text-light-on-surface">
+              <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">table_chart</span>
+              <span>Agregar rúbrica</span>
+            </button>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <!-- Barra inferior móvil -->
+    <nav aria-label="Navegación móvil" class="lg:hidden fixed bottom-0 inset-x-0 bg-light-surface-container-lowest border-t border-light-outline-variant/80 px-2 py-1.5 flex items-center justify-around z-40">
+      <a href="../panel-docente/PanelDocente.html" class="flex flex-col items-center gap-0.5 px-2 py-1 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]">home</span>
+        <span class="font-label text-label-sm">Inicio</span>
+      </a>
+      <a href="../asistente-planificacion/AsistentePlanificacion.html" class="flex flex-col items-center gap-0.5 px-2 py-1 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]">menu_book</span>
+        <span class="font-label text-label-sm">Planificar</span>
+      </a>
+      <a href="../creador-evaluaciones/CreadorEvaluaciones.html" aria-current="page" class="flex flex-col items-center gap-0.5 px-2 py-1 text-light-primary">
+        <span class="material-symbols-outlined text-[20px]">assignment</span>
+        <span class="font-label text-label-sm">Evaluar</span>
+      </a>
+      <a href="../adaptar-material/AdaptarMaterial.html" class="flex flex-col items-center gap-0.5 px-2 py-1 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]">tune</span>
+        <span class="font-label text-label-sm">Adaptar</span>
+      </a>
+      <a href="../biblioteca-institucional/BibliotecaInstitucional.html" class="flex flex-col items-center gap-0.5 px-2 py-1 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]">folder_shared</span>
+        <span class="font-label text-label-sm">Biblioteca</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    function cambiarTab(id) {
+      ['est', 'doc', 'rub'].forEach(t => {
+        const tab = document.getElementById('tab-' + t);
+        const panel = document.getElementById('panel-' + t);
+        if (t === id) {
+          tab.setAttribute('aria-selected', 'true');
+          tab.classList.add('border-light-primary', 'text-light-primary');
+          tab.classList.remove('border-transparent', 'text-light-on-surface-variant');
+          panel.classList.remove('hidden');
+          panel.classList.add('flex');
+        } else {
+          tab.setAttribute('aria-selected', 'false');
+          tab.classList.remove('border-light-primary', 'text-light-primary');
+          tab.classList.add('border-transparent', 'text-light-on-surface-variant');
+          panel.classList.add('hidden');
+          panel.classList.remove('flex');
+        }
+      });
+    }
+    function mostrarAviso(msg) {
+      const el = document.getElementById('aviso-eval');
+      document.getElementById('aviso-eval-texto').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+  </script>
+
+
+</body></html>

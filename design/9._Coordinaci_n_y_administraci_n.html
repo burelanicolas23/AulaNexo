@@ -1,0 +1,380 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coordinación y administración — AulaNexo</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c270aa1e3668ff65===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#047857',
+        'on-success': '#FFFFFF',
+        'success-container': '#D1FAE5',
+        'on-success-container': '#065F46',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#92400E',
+        'info': '#1D4ED8',
+        'on-info': '#FFFFFF',
+        'info-container': '#DBEAFE',
+        'on-info-container': '#1E40AF',
+        'light-primary': '#1B256B',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E0E7FF',
+        'light-on-primary-container': '#1B256B',
+        'light-secondary': '#0F766E',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CCFBF1',
+        'light-on-secondary-container': '#115E59',
+        'light-tertiary': '#2E3A8C',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#EEF2FF',
+        'light-on-tertiary-container': '#1E2B7A',
+        'light-error': '#B91C1C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#7F1D1D',
+        'light-background': '#F4F6F9',
+        'light-on-background': '#0F172A',
+        'light-surface': '#F4F6F9',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EBF0F5',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#0F172A',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#334155',
+        'light-outline': '#475569',
+        'light-outline-variant': '#CBD5E1',
+        'light-inverse-surface': '#1E293B',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#A5B4FC',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '10px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Barra lateral fija -->
+    <aside class="hidden lg:flex lg:w-64 lg:flex-col lg:shrink-0 bg-light-surface-container-lowest border-r border-light-outline-variant/60 min-h-screen justify-between p-4">
+      <div class="flex flex-col gap-6">
+        <a href="../panel-docente/PanelDocente.html" class="flex items-center gap-2.5 px-2 py-1 rounded">
+          <div class="w-9 h-9 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">school</span>
+          </div>
+          <div>
+            <span class="font-title text-title-lg text-light-on-surface block leading-none">AulaNexo</span>
+            <span class="font-label text-label-sm text-light-on-surface-variant block mt-0.5">Colegio San Marcos</span>
+          </div>
+        </a>
+
+        <nav aria-label="Navegación principal" class="flex flex-col gap-1">
+          <a href="../panel-docente/PanelDocente.html" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">home</span>
+            <span>Inicio</span>
+          </a>
+          <a href="../asistente-planificacion/AsistentePlanificacion.html" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+            <span>Planificaciones</span>
+          </a>
+          <a href="../creador-evaluaciones/CreadorEvaluaciones.html" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">assignment</span>
+            <span>Evaluaciones</span>
+          </a>
+          <a href="../adaptar-material/AdaptarMaterial.html" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+            <span>Adaptar material</span>
+          </a>
+          <a href="../biblioteca-institucional/BibliotecaInstitucional.html" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">folder_shared</span>
+            <span>Biblioteca</span>
+          </a>
+          <a href="../panel-docente/PanelDocente.html#cursos" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+            <span>Mis cursos</span>
+          </a>
+        </nav>
+
+        <div class="pt-4 border-t border-light-outline-variant/60 flex flex-col gap-1">
+          <a href="../coordinacion-admin/CoordinacionAdmin.html" aria-current="page" class="flex items-center gap-3 px-3 py-2 rounded bg-light-primary-container text-light-on-primary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">admin_panel_settings</span>
+            <span>Coordinación</span>
+          </a>
+          <a href="../estados-sistema/EstadosSistema.html" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+            <span>Ayuda</span>
+          </a>
+          <a href="#configuracion" class="flex items-center gap-3 px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+            <span>Configuración</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-light-outline-variant/60 flex items-center justify-between gap-2 px-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center font-label text-label-md shrink-0">CV</div>
+          <div class="min-w-0">
+            <p class="font-label text-label-md text-light-on-surface truncate">Dr. Carlos Vega</p>
+            <p class="font-label text-label-sm text-light-on-surface-variant truncate">Coordinador Académico</p>
+          </div>
+        </div>
+        <a href="../inicio-sesion/InicioSesion.html" aria-label="Cerrar sesión" class="p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low">
+          <span class="material-symbols-outlined text-[18px]">logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <main class="flex-1 min-w-0 pb-24 lg:pb-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col gap-6">
+        <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Coordinación y administración institucional</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Supervisión curricular, gestión de docentes, plantillas oficiales, informes de uso y auditoría.</p>
+          </div>
+          <button type="button" onclick="mostrarAvisoAdmin(&#39;Normativa curricular cargada y aplicada a todos los departamentos.&#39;)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm hover:bg-light-tertiary self-start sm:self-auto">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+            <span>Subir documento curricular</span>
+          </button>
+        </header>
+
+        <div id="aviso-admin" role="status" class="hidden items-center gap-2.5 p-3.5 rounded-md bg-success-container border border-success/30 text-on-success-container">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+          <span id="aviso-admin-texto" class="font-body text-body-md"></span>
+        </div>
+
+        <!-- Métricas institucionales -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-stretch">
+          <article class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant/60 shadow-sm p-5 flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface-variant">Docentes activos</span>
+            <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">48</span>
+            <span class="font-body text-body-sm text-on-success-container">94 % adopción este trimestre</span>
+          </article>
+          <article class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant/60 shadow-sm p-5 flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface-variant">Recursos generados</span>
+            <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">312</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">184 planificaciones · 128 pruebas</span>
+          </article>
+          <article class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant/60 shadow-sm p-5 flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface-variant">Pendientes de revisión</span>
+            <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">7</span>
+            <span class="font-body text-body-sm text-on-warning-container">Requieren validación académica</span>
+          </article>
+          <article class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant/60 shadow-sm p-5 flex flex-col gap-1">
+            <span class="font-label text-label-md text-light-on-surface-variant">Cumplimiento normativo</span>
+            <span class="font-headline text-headline-lg text-light-on-surface tabular-nums">98,5 %</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant">Campos obligatorios completos</span>
+          </article>
+        </section>
+
+        <!-- Revisión de planificaciones y evaluaciones + Plantillas y campos obligatorios -->
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6 items-start">
+          <!-- Revisión de envíos (2 cols) -->
+          <section class="xl:col-span-2 bg-light-surface-container-lowest rounded-md border border-light-outline-variant/60 shadow-sm p-6 flex flex-col gap-4">
+            <header class="flex items-center justify-between gap-2">
+              <h2 class="font-title text-title-lg text-light-on-surface">Revisiones pendientes</h2>
+              <span class="font-label text-label-md text-light-on-surface-variant">Cola de Coordinación</span>
+            </header>
+            <div class="divide-y divide-light-outline-variant/40">
+              <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <p class="font-title text-title-md text-light-on-surface">Evaluación formativa: La célula eucariota</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Prof. Elena Morales · Biología 2.º ESO · Enviado ayer</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="mostrarAvisoAdmin(&#39;Se solicitaron ajustes menores a Prof. Elena Morales.&#39;)" class="px-3 py-1.5 rounded border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low">Solicitar cambios</button>
+                  <button type="button" onclick="mostrarAvisoAdmin(&#39;Recurso aprobado y publicado en la Biblioteca Institucional.&#39;)" class="px-3 py-1.5 rounded bg-light-secondary text-light-on-secondary font-label text-label-md hover:opacity-90">Aprobar</button>
+                </div>
+              </div>
+              <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <p class="font-title text-title-md text-light-on-surface">Planificación: Ecuaciones de segundo grado</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Prof. Javier Ruiz · Matemáticas 3.º ESO · Enviado hoy</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="mostrarAvisoAdmin(&#39;Se solicitaron ajustes menores a Prof. Javier Ruiz.&#39;)" class="px-3 py-1.5 rounded border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low">Solicitar cambios</button>
+                  <button type="button" onclick="mostrarAvisoAdmin(&#39;Recurso aprobado y publicado en la Biblioteca Institucional.&#39;)" class="px-3 py-1.5 rounded bg-light-secondary text-light-on-secondary font-label text-label-md hover:opacity-90">Aprobar</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Configuración de campos obligatorios y plantillas -->
+          <section id="configuracion" class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant/60 shadow-sm p-6 flex flex-col gap-4">
+            <h2 class="font-title text-title-lg text-light-on-surface">Campos obligatorios y plantillas</h2>
+            <p class="font-body text-body-sm text-light-on-surface-variant">Define qué secciones exige el centro antes de enviar cualquier planificación a revisión.</p>
+            <div class="flex flex-col gap-2.5">
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded bg-light-surface-container-low/60">
+                <span class="font-body text-body-sm text-light-on-surface">Competencias clave LOMLOE</span>
+                <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary">
+              </label>
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded bg-light-surface-container-low/60">
+                <span class="font-body text-body-sm text-light-on-surface">Actividades diferenciadas (DUA)</span>
+                <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary">
+              </label>
+              <label class="flex items-center justify-between gap-2 p-2.5 rounded bg-light-surface-container-low/60">
+                <span class="font-body text-body-sm text-light-on-surface">Rúbrica en evaluaciones sumativas</span>
+                <input type="checkbox" checked class="rounded text-light-primary focus:ring-light-primary">
+              </label>
+            </div>
+            <button type="button" onclick="mostrarAvisoAdmin(&#39;Nueva plantilla oficial guardada en el catálogo del centro.&#39;)" class="w-full px-4 py-2 rounded border border-light-outline-variant font-label text-label-md text-light-on-surface hover:bg-light-surface-container-low">Crear plantilla aprobada</button>
+          </section>
+        </div>
+
+        <!-- Registro de auditoría y gestión de docentes -->
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+          <section class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant/60 shadow-sm p-6 flex flex-col gap-4">
+            <header class="flex items-center justify-between">
+              <h2 class="font-title text-title-lg text-light-on-surface">Docentes, cursos y asignaturas</h2>
+              <button type="button" onclick="mostrarAvisoAdmin(&#39;Invitación enviada al nuevo docente.&#39;)" class="font-label text-label-md text-light-primary hover:underline">+ Añadir docente</button>
+            </header>
+            <table class="w-full text-left border-collapse text-body-sm">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant/60">
+                <tr>
+                  <th class="px-3 py-2 font-label text-label-md text-light-on-surface-variant">Docente</th>
+                  <th class="px-3 py-2 font-label text-label-md text-light-on-surface-variant">Asignaturas / Cursos</th>
+                  <th class="px-3 py-2 font-label text-label-md text-light-on-surface-variant text-right">Generados</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant/40">
+                <tr>
+                  <td class="px-3 py-2.5 font-medium">Prof. Elena Morales</td>
+                  <td class="px-3 py-2.5 text-light-on-surface-variant">Biología · 2.º y 3.º ESO, 1.º Bach.</td>
+                  <td class="px-3 py-2.5 text-right tabular-nums">26</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-medium">Prof. Javier Ruiz</td>
+                  <td class="px-3 py-2.5 text-light-on-surface-variant">Matemáticas · 3.º y 4.º ESO</td>
+                  <td class="px-3 py-2.5 text-right tabular-nums">19</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-medium">Prof. Lucía Serrano</td>
+                  <td class="px-3 py-2.5 text-light-on-surface-variant">Lengua · 1.º FP Básica</td>
+                  <td class="px-3 py-2.5 text-right tabular-nums">22</td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant/60 shadow-sm p-6 flex flex-col gap-4">
+            <h2 class="font-title text-title-lg text-light-on-surface">Registro de auditoría de cambios</h2>
+            <ul class="divide-y divide-light-outline-variant/40 font-body text-body-sm">
+              <li class="py-2.5 flex items-start justify-between gap-3">
+                <span><strong>Dr. Carlos Vega</strong> actualizó la plantilla <span class="font-mono text-mono-sm">PL-ESO-2026</span> (campo DUA obligatorio).</span>
+                <span class="text-light-on-surface-variant tabular-nums shrink-0">Hoy 10:15</span>
+              </li>
+              <li class="py-2.5 flex items-start justify-between gap-3">
+                <span><strong>Dirección Académica</strong> subió «Normativa de Evaluación Continua 2026-2027».</span>
+                <span class="text-light-on-surface-variant tabular-nums shrink-0">Ayer 16:40</span>
+              </li>
+              <li class="py-2.5 flex items-start justify-between gap-3">
+                <span><strong>Dr. Carlos Vega</strong> aprobó la planificación «Ecosistemas y cadenas tróficas».</span>
+                <span class="text-light-on-surface-variant tabular-nums shrink-0">23 nov 2026</span>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- Barra inferior móvil -->
+    <nav aria-label="Navegación móvil" class="lg:hidden fixed bottom-0 inset-x-0 bg-light-surface-container-lowest border-t border-light-outline-variant/80 px-2 py-1.5 flex items-center justify-around z-40">
+      <a href="../panel-docente/PanelDocente.html" class="flex flex-col items-center gap-0.5 px-2 py-1 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]">home</span>
+        <span class="font-label text-label-sm">Inicio</span>
+      </a>
+      <a href="../asistente-planificacion/AsistentePlanificacion.html" class="flex flex-col items-center gap-0.5 px-2 py-1 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]">menu_book</span>
+        <span class="font-label text-label-sm">Planificar</span>
+      </a>
+      <a href="../biblioteca-institucional/BibliotecaInstitucional.html" class="flex flex-col items-center gap-0.5 px-2 py-1 text-light-on-surface-variant">
+        <span class="material-symbols-outlined text-[20px]">folder_shared</span>
+        <span class="font-label text-label-sm">Biblioteca</span>
+      </a>
+      <a href="../coordinacion-admin/CoordinacionAdmin.html" aria-current="page" class="flex flex-col items-center gap-0.5 px-2 py-1 text-light-primary">
+        <span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+        <span class="font-label text-label-sm">Admin</span>
+      </a>
+    </nav>
+  </div>
+
+  <script>
+    function mostrarAvisoAdmin(msg) {
+      const el = document.getElementById('aviso-admin');
+      document.getElementById('aviso-admin-texto').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+  </script>
+
+
+</body></html>
