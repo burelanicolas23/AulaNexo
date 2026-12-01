@@ -2,7 +2,7 @@ import {
   containsForbiddenPiiKey,
   scanObjectStringsForStudentPii,
   scanTextsForStudentPii,
-} from './piiValidation';
+} from './piiValidation.ts';
 
 export const MATERIAL_ADAPTATION_TYPES = [
   'Simplificar lenguaje',

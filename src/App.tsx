@@ -10,6 +10,7 @@ import { LoginScreen } from './screens/LoginScreen';
 import { MaterialAdapterScreen } from './screens/MaterialAdapterScreen';
 import { PlanEditorScreen } from './screens/PlanEditorScreen';
 import { PlannerWizardScreen } from './screens/PlannerWizardScreen';
+import { PrivacyPolicyScreen } from './screens/PrivacyPolicyScreen';
 import { SystemStatesScreen } from './screens/SystemStatesScreen';
 
 const ScreenRouter: React.FC = () => {
@@ -17,6 +18,10 @@ const ScreenRouter: React.FC = () => {
 
   if (currentScreen === 'login') {
     return <LoginScreen />;
+  }
+
+  if (currentScreen === 'privacy') {
+    return <PrivacyPolicyScreen />;
   }
 
   return (

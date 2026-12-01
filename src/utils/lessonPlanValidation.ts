@@ -2,7 +2,7 @@ import {
   containsForbiddenPiiKey,
   scanObjectStringsForStudentPii,
   scanTextsForStudentPii,
-} from './piiValidation';
+} from './piiValidation.ts';
 
 export interface LessonPlanGenerationInput {
   curso: string;

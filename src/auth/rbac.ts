@@ -73,6 +73,14 @@ export function getNavForRole(role: UserRole): NavItemConfig[] {
         screen: 'system-states',
         section: 'secondary',
       },
+      {
+        id: 'coord-privacy',
+        label: 'Privacidad y cookies',
+        mobileLabel: 'Privacidad',
+        icon: 'shield_lock',
+        screen: 'privacy',
+        section: 'secondary',
+      },
     ];
   }
 
@@ -127,6 +135,14 @@ export function getNavForRole(role: UserRole): NavItemConfig[] {
         mobileLabel: 'Ayuda',
         icon: 'help',
         screen: 'system-states',
+        section: 'secondary',
+      },
+      {
+        id: 'admin-privacy',
+        label: 'Privacidad y cookies',
+        mobileLabel: 'Privacidad',
+        icon: 'shield_lock',
+        screen: 'privacy',
         section: 'secondary',
       },
     ];
@@ -191,6 +207,14 @@ export function getNavForRole(role: UserRole): NavItemConfig[] {
       screen: 'system-states',
       section: 'secondary',
     },
+    {
+      id: 'doc-privacy',
+      label: 'Privacidad y cookies',
+      mobileLabel: 'Privacidad',
+      icon: 'shield_lock',
+      screen: 'privacy',
+      section: 'secondary',
+    },
   ];
 }
 
@@ -205,7 +229,7 @@ export function checkRouteAccess(
   screen: ScreenId,
   anchor?: string | null
 ): RouteAccessResult {
-  if (screen === 'login' || screen === 'system-states') {
+  if (screen === 'login' || screen === 'system-states' || screen === 'privacy') {
     return { allowed: true, requiredRoles: ['docente', 'coordinador', 'administrador'], reason: '' };
   }
 
@@ -307,6 +331,9 @@ export function getHashForRoute(screen: ScreenId, anchor?: string | null): strin
   if (screen === 'material-adapter') return '#/adaptar';
   if (screen === 'library') return '#/biblioteca';
   if (screen === 'system-states') return '#/estados';
+  if (screen === 'privacy') {
+    return anchor === 'politica-cookies' ? '#/cookies' : '#/privacidad';
+  }
   if (screen === 'coordination') {
     if (anchor === 'configuracion') return '#/administracion/configuracion';
     if (anchor === 'usuarios') return '#/administracion/usuarios';
@@ -348,6 +375,10 @@ export function parseHashRoute(hash: string): { screen: ScreenId; anchor?: strin
       return { screen: 'coordination', anchor: 'configuracion' };
     case '/estados':
       return { screen: 'system-states' };
+    case '/privacidad':
+      return { screen: 'privacy' };
+    case '/cookies':
+      return { screen: 'privacy', anchor: 'politica-cookies' };
     default:
       return null;
   }

@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import express, { NextFunction, Request, Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -114,10 +114,25 @@ async function requireFirebaseAuth(
   }
 }
 
+class MissingGeminiKeyError extends Error {
+  constructor() {
+    super('GEMINI_API_KEY is not configured in the server environment.');
+    this.name = 'MissingGeminiKeyError';
+  }
+}
+
+function resolveGeminiApiKey(): string {
+  const raw = (process.env.GEMINI_API_KEY || process.env.API_KEY || '').trim();
+  if (!raw || raw === 'MY_GEMINI_API_KEY') {
+    return '';
+  }
+  return raw;
+}
+
 function getAiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = resolveGeminiApiKey();
   if (!apiKey) {
-    throw new Error('La clave GEMINI_API_KEY no está configurada en el entorno del servidor.');
+    throw new MissingGeminiKeyError();
   }
   return new GoogleGenAI({
     apiKey,
@@ -143,25 +158,36 @@ function isTransientError(err: unknown): boolean {
 }
 
 function formatGeminiError(err: unknown): { status: number; error: string; recoverable: boolean } {
+  if (err instanceof MissingGeminiKeyError) {
+    return {
+      status: 503,
+      error:
+        'La clave GEMINI_API_KEY no está configurada en el servidor. Añádela en el panel Settings > Secrets de AI Studio para habilitar las funciones con Gemini.',
+      recoverable: true,
+    };
+  }
   const message = err instanceof Error ? err.message : 'Error inesperado al consultar Gemini.';
   if (message.includes('GEMINI_API_KEY')) {
     return {
-      status: 500,
-      error: 'Falta configurar GEMINI_API_KEY en el servidor para habilitar la generación.',
-      recoverable: false,
+      status: 503,
+      error:
+        'La clave GEMINI_API_KEY no está configurada en el servidor. Añádela en el panel Settings > Secrets de AI Studio para habilitar las funciones con Gemini.',
+      recoverable: true,
     };
   }
   if (message.includes('API_KEY_INVALID') || message.includes('400')) {
     return {
       status: 400,
-      error: 'La solicitud o clave de Gemini no es válida. Revisa los parámetros e inténtalo de nuevo.',
+      error:
+        'La solicitud o clave de Gemini no es válida. Verifica la clave en Settings > Secrets o revisa los parámetros e inténtalo de nuevo.',
       recoverable: true,
     };
   }
   if (message.includes('403') || message.includes('PERMISSION_DENIED')) {
     return {
       status: 403,
-      error: 'Permiso denegado por la API de Gemini. Revisa la configuración de acceso.',
+      error:
+        'Permiso denegado por la API de Gemini. Comprueba tu clave en el panel Settings > Secrets.',
       recoverable: false,
     };
   }
@@ -181,9 +207,17 @@ function formatGeminiError(err: unknown): { status: number; error: string; recov
   }
   return {
     status: 502,
-    error: 'No se pudo obtener una planificación válida desde Gemini. Puedes reintentar sin perder tus datos.',
+    error: 'No se pudo obtener una respuesta válida desde Gemini. Puedes reintentar sin perder tus datos.',
     recoverable: true,
   };
+}
+
+function logGeminiRouteError(context: string, err: unknown): void {
+  if (err instanceof MissingGeminiKeyError) {
+    console.warn(`${context}: GEMINI_API_KEY not configured in Settings > Secrets.`);
+    return;
+  }
+  console.error(`${context}:`, err);
 }
 
 async function generateValidatedLessonPlanHandler(req: Request, res: Response) {
@@ -374,7 +408,7 @@ Devuelve exclusivamente un objeto JSON válido con estas 11 claves exactas:
       },
     });
   } catch (err) {
-    console.error('Gemini lesson-plan generation error:', err);
+    logGeminiRouteError('Gemini lesson-plan generation error', err);
     const { status, error, recoverable } = formatGeminiError(err);
     return res.status(status).json({ error, recoverable });
   }
@@ -597,7 +631,7 @@ async function startServer() {
 
         return res.json({ text: extracted, fileName: cleanName });
       } catch (err) {
-        console.error('Material file extraction error:', err);
+        logGeminiRouteError('Material file extraction error', err);
         const { status, error, recoverable } = formatGeminiError(err);
         return res.status(status).json({ error, recoverable });
       }
@@ -844,7 +878,7 @@ Devuelve el objeto JSON actualizado y un mensaje breve en español (máximo 1 fr
         message: mensajeConfirmacion,
       });
     } catch (err) {
-      console.error('Gemini lesson-plan refine error:', err);
+      logGeminiRouteError('Gemini lesson-plan refine error', err);
       const { status, error, recoverable } = formatGeminiError(err);
       return res.status(status).json({ error, recoverable });
     }
@@ -1057,7 +1091,7 @@ Devuelve exclusivamente un objeto JSON válido con las claves exactas:
         estadoInicial: 'Pendiente de revisión',
       });
     } catch (err) {
-      console.error('Gemini evaluation generation error:', err);
+      logGeminiRouteError('Gemini evaluation generation error', err);
       const { status, error, recoverable } = formatGeminiError(err);
       return res.status(status).json({ error, recoverable });
     }
@@ -1299,7 +1333,7 @@ Devuelve el objeto JSON actualizado y un mensaje breve en español (máximo 1 fr
             : 'Evaluación actualizada con Gemini.',
       });
     } catch (err) {
-      console.error('Gemini evaluation refine error:', err);
+      logGeminiRouteError('Gemini evaluation refine error', err);
       const { status, error, recoverable } = formatGeminiError(err);
       return res.status(status).json({ error, recoverable });
     }
@@ -1463,7 +1497,7 @@ ${input.textoOriginal}
 
       return res.json({ adaptation: outputValidation.data });
     } catch (err) {
-      console.error('Gemini material adaptation error:', err);
+      logGeminiRouteError('Gemini material adaptation error', err);
       const { status, error, recoverable } = formatGeminiError(err);
       return res.status(status).json({ error, recoverable });
     }

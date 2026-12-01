@@ -1,5 +1,6 @@
 import React from 'react';
 import { getDefaultScreenForRole, getNavForRole, ROLE_LABELS } from '../auth/rbac';
+import { CookiePreferencesModal } from './CookiePreferencesModal';
 import { useAulaNexo } from '../context/AulaNexoContext';
 import { ScreenId, UserRole } from '../types';
 
@@ -26,6 +27,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, mobileTitle, mobil
     openNotification,
   } = useAulaNexo();
   const [notifOpen, setNotifOpen] = React.useState(false);
+  const [cookieModalOpen, setCookieModalOpen] = React.useState(false);
 
   React.useEffect(() => {
     if (!notifOpen) return;
@@ -246,6 +248,14 @@ export const AppShell: React.FC<AppShellProps> = ({ children, mobileTitle, mobil
               <span className="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setCookieModalOpen(true)}
+            className="px-2 text-left font-label text-label-sm text-light-on-surface-variant hover:text-light-primary hover:underline"
+          >
+            Preferencias de cookies
+          </button>
         </div>
       </aside>
 
@@ -271,6 +281,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children, mobileTitle, mobil
           </span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => navigate('privacy')}
+            aria-label="Privacidad y cookies"
+            title="Privacidad y cookies"
+            className="p-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low"
+          >
+            <span className="material-symbols-outlined text-[20px]" aria-hidden="true">shield_lock</span>
+          </button>
           <button
             type="button"
             aria-expanded={notifOpen}
@@ -443,6 +462,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, mobileTitle, mobil
           );
         })}
       </nav>
+
+      <CookiePreferencesModal open={cookieModalOpen} onClose={() => setCookieModalOpen(false)} />
     </div>
   );
 };

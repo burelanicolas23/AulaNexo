@@ -2,7 +2,7 @@ import {
   containsForbiddenPiiKey,
   scanObjectStringsForStudentPii,
   scanTextsForStudentPii,
-} from './piiValidation';
+} from './piiValidation.ts';
 
 export interface EvaluationGenerationInput {
   asignatura: string;

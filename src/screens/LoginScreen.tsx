@@ -1,4 +1,9 @@
 import React, { useRef, useState } from 'react';
+import {
+  CookiePreferencesModal,
+  readCookieConsent,
+  saveCookieConsent,
+} from '../components/CookiePreferencesModal';
 import { useAulaNexo } from '../context/AulaNexoContext';
 import { ADMIN_PROFILE, COORDINATOR_PROFILE, TEACHER_PROFILE } from '../data/initialData';
 import { UserRole } from '../types';
@@ -21,8 +26,15 @@ export const LoginScreen: React.FC = () => {
   const [recoverEmail, setRecoverEmail] = useState('');
   const [recoverError, setRecoverError] = useState<string | null>(null);
   const [recoverSent, setRecoverSent] = useState(false);
+  const [cookieDecided, setCookieDecided] = useState<boolean>(() => readCookieConsent().decided);
+  const [cookieModalOpen, setCookieModalOpen] = useState(false);
   const loginLockRef = useRef(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
+
+  const handleCookieChoice = (acceptPreferences: boolean) => {
+    saveCookieConsent(acceptPreferences);
+    setCookieDecided(true);
+  };
 
   const handleGoogleLogin = async () => {
     if (loginLockRef.current) return;
@@ -281,16 +293,82 @@ export const LoginScreen: React.FC = () => {
         </section>
 
         {/* Aviso de privacidad */}
-        <footer className="flex items-start gap-2.5 px-2 text-light-on-surface-variant">
-          <span className="material-symbols-outlined text-[16px] text-light-secondary shrink-0 mt-0.5" aria-hidden="true">
-            shield_lock
-          </span>
-          <p className="font-body text-body-sm text-pretty">
-            <strong className="font-semibold text-light-on-surface">Privacidad y control de acceso:</strong>{' '}
-            Todas las rutas y operaciones están verificadas mediante Firebase Auth y reglas de seguridad por rol.
-          </p>
+        <footer className="flex flex-col gap-2 px-2 text-light-on-surface-variant">
+          <div className="flex items-start gap-2.5">
+            <span className="material-symbols-outlined text-[16px] text-light-secondary shrink-0 mt-0.5" aria-hidden="true">
+              shield_lock
+            </span>
+            <p className="font-body text-body-sm text-pretty">
+              <strong className="font-semibold text-light-on-surface">Privacidad y control de acceso:</strong>{' '}
+              Todas las rutas y operaciones están verificadas mediante Firebase Auth y reglas de seguridad por rol.
+            </p>
+          </div>
+          <div className="pl-6 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <button
+              type="button"
+              onClick={() => navigate('privacy')}
+              className="font-label text-label-sm text-light-primary hover:underline"
+            >
+              Política de privacidad
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('privacy', { anchor: 'politica-cookies' })}
+              className="font-label text-label-sm text-light-primary hover:underline"
+            >
+              Política de cookies
+            </button>
+            <button
+              type="button"
+              onClick={() => setCookieModalOpen(true)}
+              className="font-label text-label-sm text-light-primary hover:underline"
+            >
+              Preferencias de cookies
+            </button>
+          </div>
         </footer>
+
+        {!cookieDecided && (
+          <aside
+            aria-label="Gestión del consentimiento de cookies"
+            className="rounded-md border border-light-outline-variant/70 bg-light-surface-container-lowest p-4 shadow-sm flex flex-col gap-3"
+          >
+            <p className="font-body text-body-sm text-light-on-surface-variant text-pretty">
+              <strong className="text-light-on-surface">Cookies de AulaNexo:</strong>{' '}
+              Usamos cookies necesarias para sesión y seguridad, y opcionalmente cookies de preferencias de interfaz. No usamos cookies analíticas ni publicitarias.
+            </p>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setCookieModalOpen(true)}
+                className="px-2.5 py-1.5 rounded border border-light-outline-variant font-label text-label-sm text-light-on-surface hover:bg-light-surface-container-low"
+              >
+                Configurar
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCookieChoice(false)}
+                className="px-3 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-low font-label text-label-sm text-light-on-surface hover:bg-light-surface-container"
+              >
+                Rechazar opcionales
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCookieChoice(true)}
+                className="px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-tertiary"
+              >
+                Aceptar
+              </button>
+            </div>
+          </aside>
+        )}
       </div>
+
+      <CookiePreferencesModal
+        open={cookieModalOpen}
+        onClose={() => setCookieModalOpen(false)}
+        onSaved={() => setCookieDecided(true)}
+      />
 
       {/* Modal ayuda de acceso */}
       <dialog

@@ -8,7 +8,8 @@ export type ScreenId =
   | 'material-adapter'
   | 'library'
   | 'coordination'
-  | 'system-states';
+  | 'system-states'
+  | 'privacy';
 
 export type UserRole = 'docente' | 'coordinador' | 'administrador';
 
